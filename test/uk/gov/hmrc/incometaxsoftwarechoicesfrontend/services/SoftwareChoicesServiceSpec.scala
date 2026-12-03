@@ -22,7 +22,7 @@ import org.scalatestplus.mockito.MockitoSugar.mock
 import org.scalatestplus.play.PlaySpec
 import org.scalatestplus.play.guice.GuiceOneAppPerSuite
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.config.AppConfig
-import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.FeatureStatus.{Available, Intended, NotApplicable}
+import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.FeatureStatus.{Available, Intended, NotApplicable, ToBeConfirmed}
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.VendorFilter.*
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.VendorFilterGroups.userTypeFilters
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.*
@@ -192,6 +192,189 @@ class SoftwareChoicesServiceSpec extends PlaySpec with GuiceOneAppPerSuite with 
   }
 
   "getVendorsWithIntent" should {
+    "exclude unavailable quarterly updates or selected business income with and without the ready-only filter" in {
+      val filters: Map[VendorFilter, FeatureStatus] = Map(
+        Individual -> Available, SoleTrader -> Available, UkProperty -> Available, OverseasProperty -> Available, QuarterlyUpdates -> Available,
+        TaxReturn -> Available, TrustsOrEstates -> ToBeConfirmed
+      )
+      Seq(QuarterlyUpdates, SoleTrader, UkProperty, OverseasProperty).foreach { unavailable =>
+        val selected = Seq(Individual, SoleTrader, UkProperty, OverseasProperty, TrustsOrEstates)
+        Seq(filters - unavailable, filters + (unavailable -> NotApplicable), filters + (unavailable -> Intended)).foreach { vendorFilters =>
+          val vendor = intentVendor(1, "Unavailable quarterly", vendorFilters)
+          when(mockDataService.getSoftwareVendors()).thenReturn(
+            SoftwareVendors(LocalDate.now, Seq(vendor))
+          )
+          Seq(Seq.empty, Seq(FullyReady)).foreach { readiness =>
+            withClue(s"quarterly requirement=$unavailable, status=${vendorFilters.get(unavailable)}, filters=$readiness: ") {
+              service.getVendorsWithIntent(selected ++ readiness) mustBe empty
+            }
+          }
+          SoftwareChoicesService.matchFullyReady(selected)(Seq(vendor)) mustBe empty
+        }
+      }
+    }
+
+    "apply generic filtering to unconfirmed quarterly data while keeping quarterly readiness unconfirmed" in {
+      val filters: Map[VendorFilter, FeatureStatus] = Map(
+        Individual -> Available, SoleTrader -> Available, QuarterlyUpdates -> Available,
+        TaxReturn -> Available, TrustsOrEstates -> ToBeConfirmed
+      )
+      Seq(QuarterlyUpdates, SoleTrader).foreach { unconfirmed =>
+        val vendor = intentVendor(1, "Unconfirmed quarterly", filters + (unconfirmed -> ToBeConfirmed))
+        when(mockDataService.getSoftwareVendors()).thenReturn(SoftwareVendors(LocalDate.now, Seq(vendor)))
+        Seq(Seq.empty, Seq(FullyReady)).foreach { readiness =>
+          withClue(s"unconfirmed quarterly requirement=$unconfirmed, filters=$readiness: ") {
+            val result = service.getVendorsWithIntent(Seq(Individual, SoleTrader, TrustsOrEstates) ++ readiness)
+            result.map(_.vendor) mustBe Seq(vendor)
+            result.head.quarterlyReady mustBe Some(false)
+          }
+        }
+      }
+    }
+
+    "ignore unselected unconfirmed business income while accepting unconfirmed tax-return features" in {
+      val filters: Map[VendorFilter, FeatureStatus] = Map(
+        Individual -> Available, SoleTrader -> Available, UkProperty -> ToBeConfirmed,
+        QuarterlyUpdates -> Available, TaxReturn -> Available, TrustsOrEstates -> ToBeConfirmed
+      )
+      val vendor = intentVendor(1, "Unconfirmed tax return", filters)
+      when(mockDataService.getSoftwareVendors()).thenReturn(SoftwareVendors(LocalDate.now, Seq(vendor)))
+      Seq(Seq.empty, Seq(FullyReady)).foreach { readiness =>
+        val result = service.getVendorsWithIntent(Seq(Individual, SoleTrader, TrustsOrEstates) ++ readiness)
+        result.map(_.vendor) mustBe Seq(vendor)
+        result.head.quarterlyReady mustBe Some(true)
+        result.head.eoyStatus mustBe Some(ToBeConfirmed)
+      }
+    }
+
+    "include every combination of selected unconfirmed features, including with the ready-only filter" in {
+      val newFeatures = Seq(TrustsOrEstates, AveragingRelief, ResidenceAndFIGRegime)
+      val baseFilters: Map[VendorFilter, FeatureStatus] = Map(
+        Individual -> Available, QuarterlyUpdates -> Available, TaxReturn -> Available, SoleTrader -> Available
+      )
+      val unconfirmedVendor = intentVendor(1, "Unconfirmed vendor",
+        baseFilters ++ newFeatures.map(_ -> ToBeConfirmed))
+      when(mockDataService.getSoftwareVendors()).thenReturn(
+        SoftwareVendors(LocalDate.now, Seq(unconfirmedVendor))
+      )
+
+      (1 to newFeatures.size).foreach { count =>
+        newFeatures.combinations(count).foreach { selected =>
+          Seq(Seq.empty, Seq(FullyReady)).foreach { readiness =>
+            withClue(s"selected=$selected, filters=$readiness: ") {
+              val result = service.getVendorsWithIntent(Seq(Individual, SoleTrader) ++ selected ++ readiness)
+              result.map(_.vendor) mustBe Seq(unconfirmedVendor)
+              result.head.eoyStatus mustBe Some(ToBeConfirmed)
+              result.head.eoyReady mustBe Some(true)
+            }
+          }
+        }
+      }
+    }
+
+    "exclude a vendor if any selected requirement is missing or not included despite other unconfirmed features" in {
+      val required = Seq(TrustsOrEstates, AveragingRelief, ResidenceAndFIGRegime, Employment)
+      val filters: Map[VendorFilter, FeatureStatus] = Map(
+        Individual -> Available, SoleTrader -> Available, QuarterlyUpdates -> Available, TaxReturn -> Available
+      ) ++ required.map(_ -> ToBeConfirmed)
+
+      required.foreach { unsupported =>
+        Seq(filters - unsupported, filters + (unsupported -> NotApplicable)).foreach { vendorFilters =>
+          withClue(s"unsupported=$unsupported, status=${vendorFilters.get(unsupported)}: ") {
+            when(mockDataService.getSoftwareVendors()).thenReturn(
+              SoftwareVendors(LocalDate.now, Seq(intentVendor(1, "Incomplete vendor", vendorFilters)))
+            )
+            (1 to required.size).foreach { count =>
+              required.combinations(count).filter(_.contains(unsupported)).foreach { selected =>
+                Seq(Seq.empty, Seq(FullyReady)).foreach { readiness =>
+                  withClue(s"selected=$selected, filters=$readiness: ") {
+                    service.getVendorsWithIntent(Seq(Individual, SoleTrader) ++ selected ++ readiness) mustBe empty
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    "return ready, unconfirmed and in-development vendors but exclude unsupported vendors for the same requirements" in {
+      val base: Map[VendorFilter, FeatureStatus] = Map(
+        Individual -> Available, SoleTrader -> Available, QuarterlyUpdates -> Available,
+        TaxReturn -> Available, Employment -> Available
+      )
+      val vendors = Seq(
+        intentVendor(1, "Ready", base + (TrustsOrEstates -> Available)),
+        intentVendor(2, "Unconfirmed", base + (TrustsOrEstates -> ToBeConfirmed)),
+        intentVendor(3, "In development", base + (TrustsOrEstates -> Intended)),
+        intentVendor(4, "Missing", base),
+        intentVendor(5, "Not included", base + (TrustsOrEstates -> NotApplicable))
+      )
+      when(mockDataService.getSoftwareVendors()).thenReturn(SoftwareVendors(LocalDate.now, vendors))
+      val selected = Seq(Individual, SoleTrader, Employment, TrustsOrEstates)
+      val results = service.getVendorsWithIntent(selected)
+      results.map(result => result.vendor.productId -> result.eoyStatus).toMap mustBe Map(
+        1 -> Some(Available), 2 -> Some(ToBeConfirmed), 3 -> Some(Intended)
+      )
+      val readyResults = service.getVendorsWithIntent(selected :+ FullyReady)
+      readyResults.map(result => result.vendor.productId -> result.eoyStatus).toMap mustBe Map(
+        1 -> Some(Available), 2 -> Some(ToBeConfirmed)
+      )
+    }
+
+    "exclude a vendor with a missing or N/A tax return even when a selected income is unconfirmed" in {
+      val base: Map[VendorFilter, FeatureStatus] = Map(
+        Individual -> Available, SoleTrader -> Available, QuarterlyUpdates -> Available, TrustsOrEstates -> ToBeConfirmed
+      )
+      Seq(base, base + (TaxReturn -> NotApplicable)).foreach { filters =>
+        withClue(s"tax return status: ${filters.get(TaxReturn)}: ") {
+          when(mockDataService.getSoftwareVendors()).thenReturn(
+            SoftwareVendors(LocalDate.now, Seq(intentVendor(1, "No tax return", filters)))
+          )
+          Seq(Seq.empty, Seq(FullyReady)).foreach { readiness =>
+            service.getVendorsWithIntent(Seq(Individual, SoleTrader, TrustsOrEstates) ++ readiness) mustBe empty
+          }
+        }
+      }
+    }
+
+    "show an unconfirmed tax-return status with no non-mandated income selected" in {
+      val filters: Map[VendorFilter, FeatureStatus] = Map(
+        Individual -> Available, SoleTrader -> Available, QuarterlyUpdates -> Available, TaxReturn -> ToBeConfirmed
+      )
+      when(mockDataService.getSoftwareVendors()).thenReturn(
+        SoftwareVendors(LocalDate.now, Seq(intentVendor(1, "Unconfirmed tax return", filters)))
+      )
+      Seq(Seq.empty, Seq(FullyReady)).foreach { readiness =>
+        val result = service.getVendorsWithIntent(Seq(Individual, SoleTrader) ++ readiness)
+        result.map(_.eoyStatus) mustBe Seq(Some(ToBeConfirmed))
+      }
+    }
+
+    "handle unconfirmed existing features generically and give TBC priority over in development" in {
+      val filters: Map[VendorFilter, FeatureStatus] = Map(
+        Individual -> ToBeConfirmed, SoleTrader -> Available, QuarterlyUpdates -> Available,
+        TaxReturn -> Intended, Employment -> ToBeConfirmed, UkInterest -> Intended
+      )
+      when(mockDataService.getSoftwareVendors()).thenReturn(
+        SoftwareVendors(LocalDate.now, Seq(intentVendor(1, "Mixed statuses", filters)))
+      )
+      val result = service.getVendorsWithIntent(Seq(Individual, SoleTrader, Employment, UkInterest))
+      result.map(_.eoyStatus) mustBe Seq(Some(ToBeConfirmed))
+      service.getVendorsWithIntent(Seq(Individual, SoleTrader, Employment, UkInterest, FullyReady)) mustBe empty
+    }
+
+    "exclude unsupported mandatory requirements even when selected income is unconfirmed" in {
+      val filters: Map[VendorFilter, FeatureStatus] = Map(
+        Individual -> Available, SoleTrader -> Intended, QuarterlyUpdates -> Available,
+        TaxReturn -> Available, TrustsOrEstates -> ToBeConfirmed
+      )
+      when(mockDataService.getSoftwareVendors()).thenReturn(
+        SoftwareVendors(LocalDate.now, Seq(intentVendor(1, "Unsupported business income", filters)))
+      )
+      service.getVendorsWithIntent(Seq(Individual, SoleTrader, TrustsOrEstates)) mustBe empty
+    }
+
     "return 1 vendors if everything available and selected" in {
       when(mockDataService.getSoftwareVendors()).thenReturn(
         SoftwareVendors(

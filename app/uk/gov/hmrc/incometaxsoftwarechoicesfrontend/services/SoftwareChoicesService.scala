@@ -17,7 +17,6 @@
 package uk.gov.hmrc.incometaxsoftwarechoicesfrontend.services
 
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.config.AppConfig
-import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.FeatureStatus.{Available, Intended}
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.VendorFilter.*
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.VendorFilterGroups.*
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.requests.SessionDataRequest
@@ -46,17 +45,18 @@ class SoftwareChoicesService @Inject()(
 
   def getVendorsWithIntent(finalFilters: Seq[VendorFilter])
                           (implicit appConfig: AppConfig, request: SessionDataRequest[_]): Seq[VendorSuitabilityViewModel] = {
+
     val allPotentialVendorsInRandOrder = getAllInOneVendors(finalFilters)
 
     val mandatoryFilters = finalFilters.filter(mandatoryFilterGroup.contains) ++ Seq(QuarterlyUpdates)
-    val qualifyingVendors = SoftwareChoicesService.matchAvailableFilter(mandatoryFilters)(allPotentialVendorsInRandOrder.vendors)
+    val qualifyingVendors = SoftwareChoicesService.matchAvailableOrToBeConfirmedFilter(mandatoryFilters)(allPotentialVendorsInRandOrder.vendors)
 
     val nonMandatoryFilters = finalFilters.filter(nonMandatedIncomeGroup.contains)
 
     val matchingVendors = if (nonMandatoryFilters.isEmpty) {
       qualifyingVendors
     } else {
-      SoftwareChoicesService.matchAvailableOrIntendedFilter(nonMandatoryFilters ++ Seq(TaxReturn))(qualifyingVendors)
+      SoftwareChoicesService.matchAvailableIntendedOrToBeConfirmedFilter(nonMandatoryFilters ++ Seq(TaxReturn))(qualifyingVendors)
     }
 
     val vendorsToDisplay = if (finalFilters.contains(FullyReady)) {
@@ -69,7 +69,7 @@ class SoftwareChoicesService @Inject()(
       VendorSuitabilityViewModel(
         vendor = vendor,
         quarterlyReady = Some(vendor.isQuarterlyReady(finalFilters)),
-        eoyReady = vendor.isEoyReady(finalFilters)
+        eoyStatus = vendor.eoyStatus(finalFilters)
       ))
   }
 
@@ -96,16 +96,19 @@ object SoftwareChoicesService {
   private[services] def matchFilter(filters: Seq[VendorFilter])(vendors: Seq[SoftwareVendorModel]) =
     vendors.filter(vendor => filters.forall(vendor.filters.contains(_)))
 
-  private[services] def matchAvailableFilter(filters: Seq[VendorFilter])(vendors: Seq[SoftwareVendorModel]) = {
-    vendors.filter(vendor => filters.forall(filter => vendor.getFeatureStatus(filter).eq(Available)))
+  private[services] def matchAvailableOrToBeConfirmedFilter(filters: Seq[VendorFilter])(vendors: Seq[SoftwareVendorModel]) = {
+    vendors.filter(vendor => filters.forall(filter => vendor.getFeatureStatus(filter).isAvailableOrToBeConfirmed))
   }
 
   private[services] def matchFullyReady(filters: Seq[VendorFilter])(vendors: Seq[SoftwareVendorModel]) = {
     val requiredReadyFilters = filters.filterNot(_.eq(FullyReady)) ++ Seq(QuarterlyUpdates, TaxReturn)
-    matchAvailableFilter(requiredReadyFilters)(vendors)
+    matchAvailableOrToBeConfirmedFilter(requiredReadyFilters)(vendors)
   }
 
-  private[services] def matchAvailableOrIntendedFilter(filters: Seq[VendorFilter])(vendors: Seq[SoftwareVendorModel]) = {
-    vendors.filter(vendor => filters.forall(filter => vendor.getFeatureStatus(filter).eq(Available) || vendor.getFeatureStatus(filter).eq(Intended)))
+  private[services] def matchAvailableIntendedOrToBeConfirmedFilter(filters: Seq[VendorFilter])(vendors: Seq[SoftwareVendorModel]) = {
+    vendors.filter(vendor => filters.forall { filter =>
+      val status = vendor.getFeatureStatus(filter)
+      status.isAvailableOrToBeConfirmed || status.isIntended
+    })
   }
 }

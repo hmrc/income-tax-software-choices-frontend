@@ -265,6 +265,24 @@ object VendorFilter {
     override val auditDescription: String = "trustIncome"
   }
 
+  case object TrustsOrEstates extends VendorFilter {
+    override val key: String = "trusts-or-estates"
+    override val priority: Int = 9
+    override val auditDescription: String = "trustsOrEstates"
+  }
+
+  case object AveragingRelief extends VendorFilter {
+    override val key: String = "averaging-relief"
+    override val priority: Int = 5
+    override val auditDescription: String = "averagingRelief"
+  }
+
+  case object ResidenceAndFIGRegime extends VendorFilter {
+    override val key: String = "residence-and-fig-regime"
+    override val priority: Int = 6
+    override val auditDescription: String = "residenceAndFIGRegime"
+  }
+
   case object DesktopApplication extends VendorFilter {
     override val key: String = "desktop-based"
     override val priority: Int = 1
@@ -370,6 +388,9 @@ object VendorFilter {
     AveragingAdjustment,
     FosterCarer,
     TrustIncome,
+    TrustsOrEstates,
+    AveragingRelief,
+    ResidenceAndFIGRegime,
     DesktopApplication,
     WebBrowser,
     MicrosoftWindows,
@@ -536,8 +557,9 @@ object VendorFilterGroups {
 
   val nonMandatedIncomeGroup: List[VendorFilter] = List(
     UkInterest, Employment, UkDividends, StatePensionIncome, PrivatePensionIncome, PartnerIncome,
-    ForeignDividends, ForeignInterest, PaymentsIntoAPrivatePension, ConstructionIndustryScheme, CharitableGiving,
-    CapitalGainsTax, StudentLoans, MarriageAllowance, VoluntaryClass2NationalInsurance, HighIncomeChildBenefitCharge
+    ForeignDividends, ForeignInterest, TrustsOrEstates, PaymentsIntoAPrivatePension, ConstructionIndustryScheme, CharitableGiving,
+    CapitalGainsTax, StudentLoans, MarriageAllowance, VoluntaryClass2NationalInsurance, HighIncomeChildBenefitCharge,
+    AveragingRelief, ResidenceAndFIGRegime
   )
 
   val softwareTypeGroup: List[VendorFilter] = List(DesktopApplication, WebBrowser)
