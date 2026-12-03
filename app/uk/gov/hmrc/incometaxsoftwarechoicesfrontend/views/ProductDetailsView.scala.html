@@ -19,7 +19,9 @@
 @import uk.gov.hmrc.hmrcfrontend.views.html.helpers.HmrcNewTabLinkHelper
 @import uk.gov.hmrc.hmrcfrontend.views.viewmodels.newtablinkhelper.NewTabLinkHelper
 @import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.config.AppConfig
-@import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.FeatureStatus.{Available, Intended, NotApplicable}
+@import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.config.featureswitch.FeatureSwitch.NewNonMandatedIncomeSources
+@import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.config.featureswitch.FeatureSwitching
+@import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.FeatureStatus.{Available, Intended, NotApplicable, ToBeConfirmed}
 @import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.VendorFilter
 @import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.VendorFilter._
 @import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.VendorFilterGroups._
@@ -35,7 +37,8 @@
         govukDetails: GovukDetails,
         govukTable: GovukTable,
         govukTag: GovukTag,
-        gettingStartedTemplate: GettingStartedTemplate
+        gettingStartedTemplate: GettingStartedTemplate,
+        featureSwitching: FeatureSwitching
 )(implicit appConfig: AppConfig)
 @(softwareVendor: SoftwareVendorModel, backLink: String, finalFilters: Option[Seq[VendorFilter]] = None, userType: Option[UserType] = None)(implicit request: Request[_], messages: Messages)
 
@@ -120,7 +123,17 @@
             content = Text(messages("product-details.meaning.not-included")),
             classes = "govuk-!-width-two-thirds-override")
         )
-      ),
+      ) ++ (if (featureSwitching.isEnabled(NewNonMandatedIncomeSources)) Seq(Seq(
+          TableRow(
+            content = HtmlContent(
+              govukTag(Tag(
+                  content = Text(messages("product-details.status.to-be-confirmed")),
+                  classes = "govuk-tag--grey govuk-!-display-inline"))),
+            classes = "govuk-!-width-one-third-override"),
+          TableRow(
+            content = Text(messages("product-details.meaning.to-be-confirmed")),
+            classes = "govuk-!-width-two-thirds-override")
+        )) else Seq.empty),
       head = Some(
         Seq(
           HeadCell(
@@ -173,19 +186,28 @@
 }
 
 @filtersSelectedFrom(filterGroup: List[VendorFilter]) = @{
-    filterGroup.filter(f => finalFilters.get.contains(f))
+    visibleFeatureFilters(filterGroup).filter(f => finalFilters.get.contains(f))
 }
 
 @filtersNotSelectedFrom(filterGroup: List[VendorFilter]) = @{
-    filterGroup.filter(f => !finalFilters.get.contains(f))
+    visibleFeatureFilters(filterGroup).filter(f => !finalFilters.get.contains(f))
 }
 
 @featureSection(section: ProductDetailsSectionInfo) = {
-    @if(section.headingSuffix.isDefined) {
-        <h2 class="govuk-heading-m">@messages(s"product-details.${section.headingSuffix.get}")</h2>
-    }
+    @defining(visibleFeatureFilters(section.group)) { visibleFilters =>
+        @if(visibleFilters.nonEmpty) {
+            @if(section.headingSuffix.isDefined) {
+                <h2 class="govuk-heading-m">@messages(s"product-details.${section.headingSuffix.get}")</h2>
+            }
 
-    @featureTable(section.group, section.tableKey, section.displayIntent)
+            @featureTable(visibleFilters, section.tableKey, section.displayIntent)
+        }
+    }
+}
+
+@visibleFeatureFilters(filters: List[VendorFilter]) = @{
+    if(featureSwitching.isEnabled(NewNonMandatedIncomeSources)) filters
+    else filters.filterNot(Set(TrustsAndEstates, AveragingRelief, ResidenceRemittance))
 }
 
 @featureTable(filterGroup: List[VendorFilter], tableHeaderKey: String, displayIntent: Boolean) = {
@@ -199,6 +221,10 @@
                     ),
                     TableRow(
                         content = (softwareVendor.getFeatureStatus(filter), displayIntent) match {
+                            case (ToBeConfirmed, _) => HtmlContent(govukTag(Tag(
+                                content = Text(messages("search-software.vendor-detail.eoy-tax-return.to-be-confirmed")),
+                                classes = "govuk-tag--grey govuk-!-display-inline"
+                            )))
                             case (Available, _) => HtmlContent(govukTag(Tag(
                                 content = Text(messages("search-software.vendor-detail.eoy-tax-return.ready")),
                                 classes = "govuk-tag--green govuk-!-display-inline"
@@ -232,7 +258,7 @@
 }
 
 @swSpecRow(filtersGroup: List[VendorFilter], sectionKey: String) = @{
-    val filters = filtersGroup.filter(f => softwareVendor.filters.contains(f) && softwareVendor.getFeatureStatus(f).eq(Available))
+    val filters = filtersGroup.filter(f => softwareVendor.filters.contains(f) && softwareVendor.getFeatureStatus(f).isAvailable)
     filters.size match {
         case x if x==1 => Seq(SummaryListRow(
             key = Key(

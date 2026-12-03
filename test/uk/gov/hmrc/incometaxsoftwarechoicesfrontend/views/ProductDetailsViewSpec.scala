@@ -19,7 +19,9 @@ package uk.gov.hmrc.incometaxsoftwarechoicesfrontend.views
 import org.jsoup.Jsoup
 import org.jsoup.nodes.{Document, Element}
 import org.scalatest.{Assertion, BeforeAndAfterEach}
-import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.FeatureStatus.{Available, Intended}
+import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.config.featureswitch.FeatureSwitch.NewNonMandatedIncomeSources
+import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.config.featureswitch.FeatureSwitching
+import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.FeatureStatus.{Available, Intended, ToBeConfirmed}
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.{SoftwareVendorModel, VendorFilter}
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.VendorFilter.*
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.views.html.ProductDetailsView
@@ -27,7 +29,7 @@ import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.helpers.TestModels.softwareV
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.UserType
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.UserType.{SoleTraderOrLandlord, Agent => AgentUserType}
 
-class ProductDetailsViewSpec extends ViewSpec with BeforeAndAfterEach {
+class ProductDetailsViewSpec extends ViewSpec with BeforeAndAfterEach with FeatureSwitching {
 
   import ProductDetailsPage._
 
@@ -52,7 +54,87 @@ class ProductDetailsViewSpec extends ViewSpec with BeforeAndAfterEach {
 
   private val filtersOnlyFromMinimalQuestionAnswers = Some(Seq(Individual, SoleTrader))
 
+  override def beforeEach(): Unit = {
+    super.beforeEach()
+    enable(NewNonMandatedIncomeSources)
+  }
+
   "ProductDetailsPage" when {
+    "displaying unconfirmed features" should {
+      val vendor = softwareVendorModelFull.copy(filters = softwareVendorModelFull.filters ++ Map(
+        TrustsAndEstates -> ToBeConfirmed,
+        AveragingRelief -> ToBeConfirmed,
+        ResidenceRemittance -> ToBeConfirmed,
+        FreeVersion -> ToBeConfirmed
+      ))
+
+      "show the grey tag and approved meaning in the status key" in {
+        enable(NewNonMandatedIncomeSources)
+        val document = createAndParseDocument(vendor)
+        val row = document.select("table").first().select("tbody tr").last()
+        row.select(".govuk-tag--grey").text() shouldBe toBeConfirmed
+        row.select("td").text() shouldBe toBeConfirmedDescription
+      }
+
+      "display grey tags for new and existing features without restricting TBC to income tables" in {
+        enable(NewNonMandatedIncomeSources)
+        val document = createAndParseDocument(vendor)
+        Seq(trustsAndEstates, averagingRelief, residenceRemittance, freeVersion).foreach { label =>
+          val row = document.select(s"tbody tr:has(th:containsOwn($label))")
+          row.size() shouldBe 1
+          row.select(".govuk-tag--grey").text() shouldBe toBeConfirmed
+        }
+      }
+
+      "put only selected requirements in the main tax-return table and the rest in other features" in {
+        enable(NewNonMandatedIncomeSources)
+        val document = createAndParseDocument(vendor, filters = Some(Seq(TrustsAndEstates, AveragingRelief)))
+        val details = document.select("details")
+        val main = document.clone()
+        main.select("details").remove()
+
+        Seq(trustsAndEstates, averagingRelief).foreach { label =>
+          main.select(s"th:containsOwn($label)").size() shouldBe 1
+          details.select(s"th:containsOwn($label)").size() shouldBe 0
+        }
+
+        main.select(s"th:containsOwn($residenceRemittance)").size() shouldBe 0
+        details.select(s"tr:has(th:containsOwn($residenceRemittance)) .govuk-tag--grey")
+          .text() shouldBe toBeConfirmed
+      }
+
+      "hide the new income source rows and TBC legend entry when the switch is disabled" in {
+        disable(NewNonMandatedIncomeSources)
+        val document = createAndParseDocument(vendor)
+        val pageText = document.text()
+        pageText should not include trustsAndEstates
+        pageText should not include averagingRelief
+        pageText should not include residenceRemittance
+        pageText should not include toBeConfirmedDescription
+        document.select("table").first().select("tbody tr").size() shouldBe 3
+      }
+
+      "show the new income source rows and TBC legend entry when the switch is enabled" in {
+        enable(NewNonMandatedIncomeSources)
+        val document = createAndParseDocument(vendor)
+        val pageText = document.text()
+        pageText should include(trustsAndEstates)
+        pageText should include(averagingRelief)
+        pageText should include(residenceRemittance)
+        pageText should include(toBeConfirmedDescription)
+      }
+
+      "omit unconfirmed specifications from the plain-text specification list" in {
+        val doc = createAndParseDocument(vendor.copy(filters = vendor.filters ++ Map(
+          MacOS -> ToBeConfirmed, MicrosoftWindows -> Available, Android -> ToBeConfirmed
+        )))
+        val specifications = doc.select("dl.govuk-summary-list").text()
+        specifications should include(microsoftWindows)
+        specifications should not include macOs
+        specifications should not include android
+      }
+    }
+
 
     def getTableHeader(table: Element, col: Int): Element = table.selectHead(s"thead > tr > th.govuk-table__header:nth-of-type($col)")
 
@@ -81,7 +163,7 @@ class ProductDetailsViewSpec extends ViewSpec with BeforeAndAfterEach {
 
     "in static view and the vendor has everything ready now" which {
 
-      val document: Document = createAndParseDocument(softwareVendorModelFull)
+      def document: Document = createAndParseDocument(softwareVendorModelFull)
 
       def table(index: Int): Element = document.getTable(index)
 
@@ -162,21 +244,24 @@ class ProductDetailsViewSpec extends ViewSpec with BeforeAndAfterEach {
           checkRow(table(4), 6, partnerIncome, readyNow)
           checkRow(table(4), 7, foreignDividend, readyNow)
           checkRow(table(4), 8, foreignInterest, readyNow)
-          checkRow(table(4), 9, privatePensionContribution, readyNow)
-          checkRow(table(4), 10, cis, readyNow)
-          checkRow(table(4), 11, charitableGiving, readyNow)
-          checkRow(table(4), 12, cgt, readyNow)
-          checkRow(table(4), 13, student, readyNow)
-          checkRow(table(4), 14, marriage, readyNow)
-          checkRow(table(4), 15, class2NIC, readyNow)
-          checkRow(table(4), 16, childBenefitCharge, readyNow)
+          checkRow(table(4), 9, trustsAndEstates, readyNow)
+          checkRow(table(4), 10, privatePensionContribution, readyNow)
+          checkRow(table(4), 11, cis, readyNow)
+          checkRow(table(4), 12, charitableGiving, readyNow)
+          checkRow(table(4), 13, cgt, readyNow)
+          checkRow(table(4), 14, student, readyNow)
+          checkRow(table(4), 15, marriage, readyNow)
+          checkRow(table(4), 16, class2NIC, readyNow)
+          checkRow(table(4), 17, childBenefitCharge, readyNow)
+          checkRow(table(4), 18, averagingRelief, readyNow)
+          checkRow(table(4), 19, residenceRemittance, readyNow)
         }
       }
     }
 
     "in static view and the vendor has features in development" which {
 
-      val document: Document = createAndParseDocument(softwareVendorWithIntent)
+      def document: Document = createAndParseDocument(softwareVendorWithIntent)
 
       def table(index: Int): Element = document.getTable(index)
 
@@ -253,21 +338,24 @@ class ProductDetailsViewSpec extends ViewSpec with BeforeAndAfterEach {
           checkRow(table(4), 6, partnerIncome, notIncluded)
           checkRow(table(4), 7, foreignDividend, readyNow)
           checkRow(table(4), 8, foreignInterest, notIncluded)
-          checkRow(table(4), 9, privatePensionContribution, notIncluded)
-          checkRow(table(4), 10, cis, notIncluded)
-          checkRow(table(4), 11, charitableGiving, notIncluded)
-          checkRow(table(4), 12, cgt, notIncluded)
-          checkRow(table(4), 13, student, notIncluded)
-          checkRow(table(4), 14, marriage, notIncluded)
-          checkRow(table(4), 15, class2NIC, notIncluded)
-          checkRow(table(4), 16, childBenefitCharge, notIncluded)
+          checkRow(table(4), 9, trustsAndEstates, notIncluded)
+          checkRow(table(4), 10, privatePensionContribution, notIncluded)
+          checkRow(table(4), 11, cis, notIncluded)
+          checkRow(table(4), 12, charitableGiving, notIncluded)
+          checkRow(table(4), 13, cgt, notIncluded)
+          checkRow(table(4), 14, student, notIncluded)
+          checkRow(table(4), 15, marriage, notIncluded)
+          checkRow(table(4), 16, class2NIC, notIncluded)
+          checkRow(table(4), 17, childBenefitCharge, notIncluded)
+          checkRow(table(4), 18, averagingRelief, notIncluded)
+          checkRow(table(4), 19, residenceRemittance, notIncluded)
         }
       }
     }
 
     "in static view and the vendor does not have any features" which {
 
-      val document: Document = createAndParseDocument(softwareVendorModelBase)
+      def document: Document = createAndParseDocument(softwareVendorModelBase)
 
       def table(index: Int): Element = document.getTable(index)
 
@@ -348,14 +436,17 @@ class ProductDetailsViewSpec extends ViewSpec with BeforeAndAfterEach {
           checkRow(table(4), 6, partnerIncome, notIncluded)
           checkRow(table(4), 7, foreignDividend, notIncluded)
           checkRow(table(4), 8, foreignInterest, notIncluded)
-          checkRow(table(4), 9, privatePensionContribution, notIncluded)
-          checkRow(table(4), 10, cis, notIncluded)
-          checkRow(table(4), 11, charitableGiving, notIncluded)
-          checkRow(table(4), 12, cgt, notIncluded)
-          checkRow(table(4), 13, student, notIncluded)
-          checkRow(table(4), 14, marriage, notIncluded)
-          checkRow(table(4), 15, class2NIC, notIncluded)
-          checkRow(table(4), 16, childBenefitCharge, notIncluded)
+          checkRow(table(4), 9, trustsAndEstates, notIncluded)
+          checkRow(table(4), 10, privatePensionContribution, notIncluded)
+          checkRow(table(4), 11, cis, notIncluded)
+          checkRow(table(4), 12, charitableGiving, notIncluded)
+          checkRow(table(4), 13, cgt, notIncluded)
+          checkRow(table(4), 14, student, notIncluded)
+          checkRow(table(4), 15, marriage, notIncluded)
+          checkRow(table(4), 16, class2NIC, notIncluded)
+          checkRow(table(4), 17, childBenefitCharge, notIncluded)
+          checkRow(table(4), 18, averagingRelief, notIncluded)
+          checkRow(table(4), 19, residenceRemittance, notIncluded)
         }
       }
     }
@@ -363,7 +454,7 @@ class ProductDetailsViewSpec extends ViewSpec with BeforeAndAfterEach {
 
     "in personalised view when the user has selected all possible filters" which {
 
-      val document: Document = createAndParseDocument(softwareVendorModelFull, filters = allFiltersPossibleToSelect)
+      def document: Document = createAndParseDocument(softwareVendorModelFull, filters = allFiltersPossibleToSelect)
 
       def table(index: Int): Element = document.getTable(index)
 
@@ -445,20 +536,23 @@ class ProductDetailsViewSpec extends ViewSpec with BeforeAndAfterEach {
           checkRow(table(4), 6, partnerIncome, readyNow)
           checkRow(table(4), 7, foreignDividend, readyNow)
           checkRow(table(4), 8, foreignInterest, readyNow)
-          checkRow(table(4), 9, privatePensionContribution, readyNow)
-          checkRow(table(4), 10, cis, readyNow)
-          checkRow(table(4), 11, charitableGiving, readyNow)
-          checkRow(table(4), 12, cgt, readyNow)
-          checkRow(table(4), 13, student, readyNow)
-          checkRow(table(4), 14, marriage, readyNow)
-          checkRow(table(4), 15, class2NIC, readyNow)
-          checkRow(table(4), 16, childBenefitCharge, readyNow)
+          checkRow(table(4), 9, trustsAndEstates, readyNow)
+          checkRow(table(4), 10, privatePensionContribution, readyNow)
+          checkRow(table(4), 11, cis, readyNow)
+          checkRow(table(4), 12, charitableGiving, readyNow)
+          checkRow(table(4), 13, cgt, readyNow)
+          checkRow(table(4), 14, student, readyNow)
+          checkRow(table(4), 15, marriage, readyNow)
+          checkRow(table(4), 16, class2NIC, readyNow)
+          checkRow(table(4), 17, childBenefitCharge, readyNow)
+          checkRow(table(4), 18, averagingRelief, readyNow)
+          checkRow(table(4), 19, residenceRemittance, readyNow)
         }
       }
 
       "have an 'other features to consider' section" which {
 
-        val detailsElement: Element = document.selectNth("details", 1)
+        def detailsElement: Element = document.selectNth("details", 1)
         
         "have the correct summary text" in {
           detailsElement.select("summary").text() shouldBe otherFeaturesDropDown
@@ -488,7 +582,7 @@ class ProductDetailsViewSpec extends ViewSpec with BeforeAndAfterEach {
 
     "in personalised view when the user has only filters from minimal question answers" which {
 
-      val document: Document = createAndParseDocument(softwareVendorModelFull, filters = filtersOnlyFromMinimalQuestionAnswers)
+      def document: Document = createAndParseDocument(softwareVendorModelFull, filters = filtersOnlyFromMinimalQuestionAnswers)
 
       def table(index: Int): Element = document.getTable(index)
 
@@ -547,7 +641,7 @@ class ProductDetailsViewSpec extends ViewSpec with BeforeAndAfterEach {
 
       "have an 'other features to consider' section" which {
 
-        val detailsElement: Element = document.selectNth("details", 1)
+        def detailsElement: Element = document.selectNth("details", 1)
 
         "have the correct summary text" in {
           detailsElement.select("summary").text() shouldBe otherFeaturesDropDown
@@ -604,21 +698,24 @@ class ProductDetailsViewSpec extends ViewSpec with BeforeAndAfterEach {
             checkRow(detailsElementTable(3), 6, partnerIncome, readyNow)
             checkRow(detailsElementTable(3), 7, foreignDividend, readyNow)
             checkRow(detailsElementTable(3), 8, foreignInterest, readyNow)
-            checkRow(detailsElementTable(3), 9, privatePensionContribution, readyNow)
-            checkRow(detailsElementTable(3), 10, cis, readyNow)
-            checkRow(detailsElementTable(3), 11, charitableGiving, readyNow)
-            checkRow(detailsElementTable(3), 12, cgt, readyNow)
-            checkRow(detailsElementTable(3), 13, student, readyNow)
-            checkRow(detailsElementTable(3), 14, marriage, readyNow)
-            checkRow(detailsElementTable(3), 15, class2NIC, readyNow)
-            checkRow(detailsElementTable(3), 16, childBenefitCharge, readyNow)
+            checkRow(detailsElementTable(3), 9, trustsAndEstates, readyNow)
+            checkRow(detailsElementTable(3), 10, privatePensionContribution, readyNow)
+            checkRow(detailsElementTable(3), 11, cis, readyNow)
+            checkRow(detailsElementTable(3), 12, charitableGiving, readyNow)
+            checkRow(detailsElementTable(3), 13, cgt, readyNow)
+            checkRow(detailsElementTable(3), 14, student, readyNow)
+            checkRow(detailsElementTable(3), 15, marriage, readyNow)
+            checkRow(detailsElementTable(3), 16, class2NIC, readyNow)
+            checkRow(detailsElementTable(3), 17, childBenefitCharge, readyNow)
+            checkRow(detailsElementTable(3), 18, averagingRelief, readyNow)
+            checkRow(detailsElementTable(3), 19, residenceRemittance, readyNow)
           }
         }
       }
     }
 
     "display software specifications of the vendor" which {
-      val document: Document = createAndParseDocument(softwareVendorModelFull)
+      def document: Document = createAndParseDocument(softwareVendorModelFull)
 
       "have a software spec heading" in {
         document.select("h2").get(3).text shouldBe softwareSpecHeading
@@ -672,7 +769,7 @@ class ProductDetailsViewSpec extends ViewSpec with BeforeAndAfterEach {
     }
 
     "display the exit survey link" in {
-      val document: Document = createAndParseDocument(softwareVendorModelFull)
+      def document: Document = createAndParseDocument(softwareVendorModelFull)
       val link = document.mainContent.select(".govuk-link").get(3)
       link.text shouldBe ProductDetailsPage.exitSurveyLinkTitle
       link.attr("href") shouldBe ProductDetailsPage.exitSurveyLink
@@ -681,7 +778,7 @@ class ProductDetailsViewSpec extends ViewSpec with BeforeAndAfterEach {
     "display the getting started section" which {
 
       "for an individual (SoleTraderOrLandlord) user type" should {
-        val document: Document = createAndParseDocument(softwareVendorModelFull, Some(SoleTraderOrLandlord))
+        def document: Document = createAndParseDocument(softwareVendorModelFull, Some(SoleTraderOrLandlord))
 
         "has the getting started heading" in {
           document.select("h2").get(4).text shouldBe ProductDetailsPage.gettingStartedHeading
@@ -707,7 +804,7 @@ class ProductDetailsViewSpec extends ViewSpec with BeforeAndAfterEach {
       }
 
       "for an agent user type" should {
-        val document: Document = createAndParseDocument(softwareVendorModelFull, Some(AgentUserType))
+        def document: Document = createAndParseDocument(softwareVendorModelFull, Some(AgentUserType))
 
         "has a link to sign up for MTD as an agent" in {
           val link = document.mainContent.select(".govuk-link").get(1)
@@ -718,7 +815,7 @@ class ProductDetailsViewSpec extends ViewSpec with BeforeAndAfterEach {
       }
 
       "for an unspecified user type (no answer given)" should {
-        val document: Document = createAndParseDocument(softwareVendorModelFull, None)
+        def document: Document = createAndParseDocument(softwareVendorModelFull, None)
 
         "has a link to sign up for MTD for an unspecified user type" in {
           val link = document.mainContent.select(".govuk-link").get(1)
@@ -789,12 +886,15 @@ class ProductDetailsViewSpec extends ViewSpec with BeforeAndAfterEach {
     val employment = "Employment (PAYE)"
     val foreignInterest = "Foreign interest"
     val foreignDividend = "Foreign dividends"
+    val trustsAndEstates = "Trusts or estates income"
     val ukDividends = "UK dividends"
     val ukInterest = "UK interest"
     val charitableGiving = "Charitable giving"
     val student = "Student Loan"
     val class2NIC = "Voluntary Class 2 National Insurance"
     val childBenefitCharge = "High Income Child Benefit Charge"
+    val averagingRelief = "Averaging relief"
+    val residenceRemittance = "Residence and foreign income and gains (FIG) regime"
     val statePension = "State Pension income"
     val privatePensionIncome = "Private pension incomes"
     val privatePensionContribution = "Private pension contributions"
@@ -819,10 +919,12 @@ class ProductDetailsViewSpec extends ViewSpec with BeforeAndAfterEach {
     val readyNow = "Ready now"
     val inDevelopment = "In development"
     val notIncluded = "Not included"
+    val toBeConfirmed = "To be confirmed"
 
     val readyNowDescription = "This feature is ready to use now."
     val inDevelopmentDescription = "The software provider has committed to building this in time for the 2026 to 2027 tax return."
     val notIncludedDescription = "This is not available in this software product."
+    val toBeConfirmedDescription = "Visit the provider’s website to see if they plan to add this feature."
 
     val gettingStartedHeading = "Getting started with this software"
     val gettingStartedText = "The following will need to be completed, if not already done so:"

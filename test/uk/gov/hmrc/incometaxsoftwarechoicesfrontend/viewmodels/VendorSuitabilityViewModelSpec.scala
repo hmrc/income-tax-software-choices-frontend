@@ -18,12 +18,21 @@ package uk.gov.hmrc.incometaxsoftwarechoicesfrontend.viewmodels
 
 import org.scalatestplus.play.PlaySpec
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.helpers.TestModels.softwareVendorModelBase
-import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.FeatureStatus.Available
+import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.FeatureStatus.{Available, Intended, NotApplicable, ToBeConfirmed}
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.VendorFilter.{SoleTrader, UkProperty}
 
 class VendorSuitabilityViewModelSpec extends PlaySpec {
 
   "VendorSuitabilityViewModel" should {
+    "treat unconfirmed tax-return status as available for existing compatibility routing" in {
+      Seq(Available, ToBeConfirmed).foreach { status =>
+        VendorSuitabilityViewModel(softwareVendorModelBase, eoyStatus = Some(status)).eoyReady mustBe Some(true)
+      }
+      Seq(Intended, NotApplicable).foreach { status =>
+        VendorSuitabilityViewModel(softwareVendorModelBase, eoyStatus = Some(status)).eoyReady mustBe Some(false)
+      }
+    }
+
     "create an empty default model" which {
       val vendor = softwareVendorModelBase.copy(
         filters = Map(SoleTrader -> Available, UkProperty -> Available),

@@ -173,6 +173,7 @@ search-software.vendor-detail.quarterly-ready.ready = Yn barod nawr
 search-software.vendor-detail.eoy-tax-return = Ffurflen Dreth
 search-software.vendor-detail.eoy-tax-return.ready = Yn barod nawr
 search-software.vendor-detail.eoy-tax-return.development = O dan ddatblygiad
+search-software.vendor-detail.eoy-tax-return.to-be-confirmed = I’w gadarnhau
 search-software.vendor-detail.eoy-tax-return.not-included = Ddim ar gael
 
 search-software.vendor-detail.software-compatibility.vat = Yn cydweddu â TAW
@@ -210,12 +211,14 @@ product-details.features-group.heading = Beth yw ystyr pob statws
 product-details.status.heading = Statws
 product-details.status.ready = Yn barod nawr
 product-details.status.development = O dan ddatblygiad
+product-details.status.to-be-confirmed = I’w gadarnhau
 product-details.status.not-included = Ddim ar gael
 product-details.feature-status.heading = Statws y nodwedd
 product-details.meaning.heading = Ystyr
 
 product-details.meaning.ready = Mae’r nodwedd hon nawr yn barod i’w defnyddio.
 product-details.meaning.development = Mae’r darparwr meddalwedd wedi ymrwymo i adeiladu’r nodwedd hon mewn pryd ar gyfer Ffurflen Dreth 2026 i 2027.
+product-details.meaning.to-be-confirmed = Ewch i ymweld â gwefan y darparwr i weld a ydynt yn bwriadu ychwanegu’r nodwedd hon.
 product-details.meaning.not-included = Nid yw’r nodwedd hon ar gael yn y cynnyrch meddalwedd hwn.
 
 # Product features section
@@ -265,6 +268,9 @@ product-details.other-income.high-income-child-benefit-charge = Tâl Treth Budd-
 product-details.other-income.payments-into-a-private-pension = Cyfraniadau pensiwn preifat
 product-details.other-income.marriage-allowance = Lwfans Priodasol
 product-details.other-income.partner-income = Incwm partner o bartneriaeth
+product-details.other-income.trusts-and-estates = Incwm o ystadau neu ymddiriedolaethau
+product-details.other-income.averaging-relief = Rhyddhad cyfartalu
+product-details.other-income.residence-remittance = Preswylfa a chyfundrefn incwm ac enillion tramor (FIG)
 
 #Software specifications section
 product-details.software-spec.heading = Manylebau’r feddalwedd

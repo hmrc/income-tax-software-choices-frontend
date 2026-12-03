@@ -16,8 +16,10 @@
 
 package uk.gov.hmrc.incometaxsoftwarechoicesfrontend.viewmodels
 
-import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.SoftwareVendorModel
+import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.{FeatureStatus, SoftwareVendorModel}
 
 case class VendorSuitabilityViewModel(vendor: SoftwareVendorModel,
                                    quarterlyReady: Option[Boolean] = None,
-                                   eoyReady: Option[Boolean] = None)
+                                   eoyStatus: Option[FeatureStatus] = None) {
+  def eoyReady: Option[Boolean] = eoyStatus.map(_.isAvailableOrToBeConfirmed)
+}

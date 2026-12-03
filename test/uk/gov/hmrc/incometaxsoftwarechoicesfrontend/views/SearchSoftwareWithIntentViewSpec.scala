@@ -25,7 +25,7 @@ import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.controllers.routes.ProductDe
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.forms.FiltersForm
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.helpers.TestModels.*
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.*
-import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.FeatureStatus.{Available, Intended}
+import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.FeatureStatus.{Available, Intended, ToBeConfirmed}
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.VendorFilter.*
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.viewmodels.{SoftwareChoicesResultsViewModel, VendorSuitabilityViewModel}
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.views.SearchSoftwareWithIntentPageContent.vendorLinkText
@@ -36,6 +36,74 @@ import java.time.LocalDate
 class SearchSoftwareWithIntentViewSpec extends ViewSpec with BeforeAndAfterEach {
 
   import SearchSoftwareWithIntentViewSpec._
+
+  "Search results" should {
+    "render a grey tax-return tag when the supplied tax-return status is to be confirmed" in {
+      val template = app.injector.instanceOf[
+        uk.gov.hmrc.incometaxsoftwarechoicesfrontend.views.html.templates.SoftwareVendorsFindTemplate
+      ]
+      val vendor = VendorSuitabilityViewModel(testVendorOne, Some(true), Some(ToBeConfirmed))
+      val document = Jsoup.parse(template(Seq(vendor)).body)
+      val row = document.select(".govuk-summary-list__row:has(dt:matchesOwn(^Tax return$))")
+      row.select(".govuk-tag--grey").text() shouldBe "To be confirmed"
+      row.select(".govuk-tag--yellow").size() shouldBe 0
+    }
+
+    "show paid pricing for an unconfirmed free version and omit other unconfirmed card facts" in {
+      val vendor = testVendorOne.copy(filters = Map(
+        FreeVersion -> ToBeConfirmed,
+        SoleTrader -> ToBeConfirmed,
+        UkProperty -> Available,
+        RecordKeeping -> ToBeConfirmed,
+        Bridging -> Available,
+        QuarterlyUpdates -> ToBeConfirmed,
+        TaxReturn -> Available
+      ))
+      val suitability = VendorSuitabilityViewModel(vendor, Some(false), Some(Available))
+      val find = app.injector.instanceOf[
+        uk.gov.hmrc.incometaxsoftwarechoicesfrontend.views.html.templates.SoftwareVendorsFindTemplate
+      ]
+      val viewAll = app.injector.instanceOf[
+        uk.gov.hmrc.incometaxsoftwarechoicesfrontend.views.html.templates.SoftwareVendorsViewAllTemplate
+      ]
+      val findDoc = Jsoup.parse(find(Seq(suitability)).body)
+      val viewAllDoc = Jsoup.parse(viewAll(Seq(suitability)).body)
+
+      Seq(findDoc, viewAllDoc).foreach { document =>
+        val price = document.select(".govuk-summary-list__row:has(dt:matchesOwn(^Price$))")
+        price.select("dd").text() shouldBe "Paid version"
+        price.select(".govuk-tag").size() shouldBe 0
+        val income = document.select(".govuk-summary-list__row:has(dt:matchesOwn(^Income sources$))").text()
+        income should include("UK property")
+        income should not include "Sole trader"
+        val softwareType = document.select(".govuk-summary-list__row:has(dt:matchesOwn(^Type of software$))").text()
+        softwareType should include("Bridging software")
+        softwareType should not include "Software that creates digital records"
+      }
+
+      val quarterly = findDoc.select(".govuk-summary-list__row:has(dt:matchesOwn(^Quarterly updates$))")
+      quarterly.size() shouldBe 0
+      val submission = viewAllDoc.select(".govuk-summary-list__row:has(dt:matchesOwn(^Submission type$))").text()
+      submission should include("Tax return")
+      submission should not include "Quarterly updates"
+    }
+
+    "show quarterly readiness only when available" in {
+      val template = app.injector.instanceOf[
+        uk.gov.hmrc.incometaxsoftwarechoicesfrontend.views.html.templates.SoftwareVendorsFindTemplate
+      ]
+      Seq(Some(true), Some(false), None).foreach { readiness =>
+        val vendor = VendorSuitabilityViewModel(testVendorOne, readiness, Some(Available))
+        val document = Jsoup.parse(template(Seq(vendor)).body)
+        val row = document.select(".govuk-summary-list__row:has(dt:matchesOwn(^Quarterly updates$))")
+        if (readiness.contains(true)) {
+          row.select(".govuk-tag--green").text() shouldBe "Ready now"
+        } else {
+          row.size() shouldBe 0
+        }
+      }
+    }
+  }
 
   private def testRow(summaryList: Element, index: Int, key: String, value: String) = {
     val row = summaryList.selectNth("div", index)
@@ -807,7 +875,7 @@ private object SearchSoftwareWithIntentPageContent {
         ).map(vf => vf -> Available).toMap
       ),
       quarterlyReady = Some(true),
-      eoyReady = Some(true)
+      eoyStatus = Some(Available)
     ),
     VendorSuitabilityViewModel(
       vendor = testVendorTwo.copy(
@@ -816,7 +884,7 @@ private object SearchSoftwareWithIntentPageContent {
         ).map(vf => vf -> Available).toMap
       ),
       quarterlyReady = Some(true),
-      eoyReady = Some(false)
+      eoyStatus = Some(Intended)
     ),
     VendorSuitabilityViewModel(
       vendor = testVendorThree.copy(
@@ -831,7 +899,7 @@ private object SearchSoftwareWithIntentPageContent {
         ).map(vf => vf -> Available).toMap
       ),
       quarterlyReady = Some(true),
-      eoyReady = None
+      eoyStatus = None
     ),
     VendorSuitabilityViewModel(
       vendor = testVendorFour.copy(
@@ -846,7 +914,7 @@ private object SearchSoftwareWithIntentPageContent {
         )
       ),
       quarterlyReady = Some(true),
-      eoyReady = None
+      eoyStatus = None
     )
   )
 
@@ -870,7 +938,7 @@ private object SearchSoftwareWithIntentPageContent {
         ).map(vf => vf -> Available).toMap
       ),
       quarterlyReady = Some(quarterlyReady),
-      eoyReady = Some(eoyReady)
+      eoyStatus = Some(if (eoyReady) Available else Intended)
     )
   )
 }
