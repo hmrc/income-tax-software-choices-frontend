@@ -54,10 +54,7 @@
 @softwareVendorPricing(vendor: SoftwareVendorModel) = @{
 
   val key: String = {messages("search-software.vendor-detail.pricing")}
-  val freeVersion = if(vendor.getFeatureStatus(FreeVersion).eq(Available)) Some(messages("search-software.vendor-detail.pricing.free-version")) else Some(messages("search-software.vendor-detail.pricing.no-free-version"))
-  val value = Seq(
-    freeVersion
-  ).flatten.mkString("/")
+  val value = if(vendor.getFeatureStatus(FreeVersion).isAvailable) messages("search-software.vendor-detail.pricing.free-version") else messages("search-software.vendor-detail.pricing.no-free-version")
 
   Some(SummaryListRow(
     key = Key(
@@ -76,7 +73,7 @@
     key = "suitable-for",
     filtersAvailable =
         vendor.orderedFilterSubset(VendorFilterGroups.suitableForFilters)
-            .filter(_._2.eq(Available))
+            .filter(_._2.isAvailable)
             .map(_._1).toSeq
   )
 
@@ -87,7 +84,7 @@
   customSummaryListRow(
     key = "software-for",
     filtersAvailable = vendor.orderedFilterSubset(VendorFilterGroups.softwareForFilters)
-        .filter(_._2.eq(Available))
+        .filter(_._2.isAvailable)
         .map(_._1).toSeq
   )
 
@@ -98,7 +95,7 @@
   customSummaryListRow(
     key = "submission-type",
     filtersAvailable = vendor.orderedFilterSubset(VendorFilterGroups.submissionTypeFilters)
-    .filter(_._2.eq(Available))
+    .filter(_._2.isAvailable)
     .map(_._1).toSeq
   )
 

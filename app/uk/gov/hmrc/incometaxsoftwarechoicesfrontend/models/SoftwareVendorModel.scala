@@ -18,9 +18,9 @@ package uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models
 
 import play.api.libs.json.{Json, Reads}
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.config.AppConfig
-import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.FeatureStatus.{Available, NotApplicable}
-import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.VendorFilterGroups.{businessIncomeGroup, nonMandatedIncomeGroup}
+import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.FeatureStatus.{Available, Intended, NotApplicable, ToBeConfirmed}
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.VendorFilter.{QuarterlyUpdates, TaxReturn}
+import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.VendorFilterGroups.{businessIncomeGroup, nonMandatedIncomeGroup}
 
 case class SoftwareVendorModel(productId: Int,
                                name: String,
@@ -53,16 +53,27 @@ case class SoftwareVendorModel(productId: Int,
 
   def isQuarterlyReady(searchFilters: Seq[VendorFilter]): Boolean = {
     val userMandatedIncomes = searchFilters.filter(businessIncomeGroup.contains) ++ Seq(QuarterlyUpdates)
-    userMandatedIncomes.forall(filter => getFeatureStatus(filter).eq(Available))
+    userMandatedIncomes.forall(filter => getFeatureStatus(filter).isAvailable)
   }
 
   def isEoyReady(searchFilters: Seq[VendorFilter])(implicit appConfig: AppConfig): Option[Boolean] = {
+    eoyStatus(searchFilters).map(_.isAvailableOrToBeConfirmed)
+  }
+
+  def eoyStatus(searchFilters: Seq[VendorFilter]): Option[FeatureStatus] = {
     val nonMandatoryFilters = searchFilters.filter(nonMandatedIncomeGroup.contains)
-    
-    if (nonMandatoryFilters.isEmpty && getFeatureStatus(TaxReturn).eq(NotApplicable))
+
+    if (nonMandatoryFilters.isEmpty && getFeatureStatus(TaxReturn).isNotApplicable)
       None
-    else 
-      Some((nonMandatoryFilters ++ Seq(TaxReturn)).forall(filter => getFeatureStatus(filter).eq(Available)))
+    else {
+      val statuses = (nonMandatoryFilters ++ Seq(TaxReturn)).map(getFeatureStatus)
+      Some(
+        if (statuses.contains(NotApplicable)) NotApplicable
+        else if (statuses.contains(ToBeConfirmed)) ToBeConfirmed
+        else if (statuses.contains(Intended)) Intended
+        else Available
+      )
+    }
   }
 }
 

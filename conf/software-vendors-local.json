@@ -243,7 +243,10 @@
         "android": "Available",
         "apple-ios": "Available",
         "english": "Available",
-        "hmrc-assist": "Available"
+        "hmrc-assist": "Available",
+        "trusts-and-estates": "TBC",
+        "averaging-relief": "TBC",
+        "residence-remittance": "TBC"
       }
     }
   ]

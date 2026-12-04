@@ -446,4 +446,3 @@ class CheckYourAnswersControllerISpec extends ComponentSpecBase with BeforeAndAf
     val accountingPeriod = "Accounting period"
   }
 }
-

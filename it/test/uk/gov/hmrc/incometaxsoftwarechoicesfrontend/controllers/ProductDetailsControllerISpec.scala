@@ -22,11 +22,12 @@ import play.api.test.Helpers.{await, defaultAwaitTimeout}
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.helpers.{ComponentSpecBase, DatabaseHelper}
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.helpers.IntegrationTestConstants.SessionId
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.{SoftwareProduct, UserAnswers, UserFilters, VendorFilter}
+import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.AccountingPeriod.SixthAprilToFifthApril
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.pages.*
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.JourneyType.*
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.SoftwareType.Recognised
-import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.UserType.SoleTraderOrLandlord
-import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.VendorFilter.SoleTrader
+import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.UserType.{Agent as AgentUser, SoleTraderOrLandlord}
+import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.VendorFilter.{SoleTrader, UkInterest}
 
 import java.time.Instant
 
@@ -88,7 +89,7 @@ class ProductDetailsControllerISpec extends ComponentSpecBase with BeforeAndAfte
           elementExists(s""".govuk-back-link[href="${routes.SearchSoftwareController.show().url}"]""", true)
         )
       }
-      
+
       "respond with 404 status for a non existent product id" in {
         When(s"GET $address is called")
         val response = SoftwareChoicesFrontend.productDetails("0")
@@ -133,6 +134,25 @@ class ProductDetailsControllerISpec extends ComponentSpecBase with BeforeAndAfte
         val response = SoftwareChoicesFrontend.productDetails("101")
 
         Then("Should return OK with the fully compatible page as the back link")
+        response should have(
+          httpStatus(OK),
+          elementExists(s""".govuk-back-link[href="${routes.FullyCompatibleController.show().url}"]""", true)
+        )
+      }
+
+      "use the fully compatible outcome as the back link when a selected feature is to be confirmed" in {
+        val userAnswers = UserAnswers()
+          .set(HowYouFindSoftwarePage, Check).get
+          .set(EnterSoftwareNamePage, SoftwareProduct(109, "vendor 09", Recognised)).get
+          .set(UserTypePage, AgentUser).get
+          .set(BusinessIncomePage, Seq(SoleTrader)).get
+          .set(AdditionalIncomeSourcesPage, Seq(UkInterest)).get
+          .set(OtherItemsPage, Seq.empty).get
+          .set(AccountingPeriodPage, Seq(SixthAprilToFifthApril)).get
+        await(userFiltersRepository.set(testUserFilters(Some(userAnswers))))
+
+        val response = SoftwareChoicesFrontend.productDetails("109")
+
         response should have(
           httpStatus(OK),
           elementExists(s""".govuk-back-link[href="${routes.FullyCompatibleController.show().url}"]""", true)

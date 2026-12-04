@@ -173,6 +173,7 @@ search-software.vendor-detail.quarterly-ready.ready = Ready now
 search-software.vendor-detail.eoy-tax-return = Tax return
 search-software.vendor-detail.eoy-tax-return.ready = Ready now
 search-software.vendor-detail.eoy-tax-return.development = In development
+search-software.vendor-detail.eoy-tax-return.to-be-confirmed = To be confirmed
 search-software.vendor-detail.eoy-tax-return.not-included = Not included
 
 search-software.vendor-detail.software-compatibility.vat = VAT compatible
@@ -210,12 +211,14 @@ product-details.features-group.heading = What each feature status means
 product-details.status.heading = Status
 product-details.status.ready = Ready now
 product-details.status.development = In development
+product-details.status.to-be-confirmed = To be confirmed
 product-details.status.not-included = Not included
 product-details.feature-status.heading = Feature status
 product-details.meaning.heading = Meaning
 
 product-details.meaning.ready = This feature is ready to use now.
 product-details.meaning.development = The software provider has committed to building this in time for the 2026 to 2027 tax return.
+product-details.meaning.to-be-confirmed = Visit the provider’s website to see if they plan to add this feature.
 product-details.meaning.not-included = This is not available in this software product.
 
 # Product features section
@@ -265,6 +268,9 @@ product-details.other-income.high-income-child-benefit-charge = High Income Chil
 product-details.other-income.payments-into-a-private-pension = Private pension contributions
 product-details.other-income.marriage-allowance = Marriage Allowance
 product-details.other-income.partner-income = Partner income from a partnership
+product-details.other-income.trusts-and-estates = Trusts or estates income
+product-details.other-income.averaging-relief = Averaging relief
+product-details.other-income.residence-remittance = Residence and foreign income and gains (FIG) regime
 
 #Software specifications section
 product-details.software-spec.heading = Software specifications

@@ -12,7 +12,6 @@ The development team will use `process_vendor.py` every Friday to extract, valid
 
 Note: If a new vendor product is to be added, the script automatically assigns a new `productId` that is 3 larger than the last entry.
 
-
 ## Development team process
 
 Pre-requisites:
