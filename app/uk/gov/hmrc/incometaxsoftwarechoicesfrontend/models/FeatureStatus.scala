@@ -20,6 +20,14 @@ import play.api.libs.json.{Reads, __}
 
 sealed trait FeatureStatus {
   val key: String
+
+  def isAvailable: Boolean = this == FeatureStatus.Available
+
+  def isAvailableOrToBeConfirmed: Boolean = isAvailable || this == FeatureStatus.ToBeConfirmed
+  
+  def isIntended: Boolean = this == FeatureStatus.Intended
+  
+  def isNotApplicable: Boolean = this == FeatureStatus.NotApplicable
 }
 
 object FeatureStatus {
@@ -31,6 +39,10 @@ object FeatureStatus {
     override val key: String = "Intended"
   }
 
+  case object ToBeConfirmed extends FeatureStatus {
+    override val key: String = "TBC"
+  }
+
   case object NotApplicable extends FeatureStatus {
     override val key: String = "N/A"
   }
@@ -38,6 +50,7 @@ object FeatureStatus {
   implicit val reads: Reads[FeatureStatus] = __.read[String] map {
     case "Available" => Available
     case "Intended" => Intended
+    case "TBC" => ToBeConfirmed
     case "N/A" => NotApplicable
   }
 

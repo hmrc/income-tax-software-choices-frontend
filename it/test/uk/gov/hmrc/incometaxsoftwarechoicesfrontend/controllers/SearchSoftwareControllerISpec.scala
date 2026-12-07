@@ -71,6 +71,20 @@ class SearchSoftwareControllerISpec extends ComponentSpecBase with BeforeAndAfte
           elementExists("#individual-filter", false)
         )
       }
+      "include a vendor with a selected feature to be confirmed and display its aggregate status" in {
+        val userAnswers = UserAnswers()
+          .set(HowYouFindSoftwarePage, Find).get
+          .set(UserTypePage, Agent).get
+        setupAnswers(SessionId, Some(userAnswers), Seq(VendorFilter.Agent, SoleTrader, TrustsOrEstates))
+
+        val response = SoftwareChoicesFrontend.getSoftwareResults
+
+        response.status shouldBe OK
+        val results = Jsoup.parse(response.body)
+        results.select("h3:matchesOwn(^vendor 09$)").size() shouldBe 1
+        results.select(".govuk-summary-list__row:has(dt:matchesOwn(^Tax return$)) .govuk-tag--grey")
+          .text() shouldBe "To be confirmed"
+      }
       "there is data present in the database for this Agent user in the Find journey" in {
         val userAnswers = UserAnswers()
           .set(HowYouFindSoftwarePage, Find).get

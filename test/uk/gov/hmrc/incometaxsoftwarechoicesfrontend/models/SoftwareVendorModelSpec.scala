@@ -41,6 +41,93 @@ class SoftwareVendorModelSpec extends PlaySpec {
   )
 
   "SoftwareVendorModel" must {
+    "require confirmed availability for quarterly updates and selected business income" in {
+      val vendor = softwareVendorModelBase.copy(filters = Map(
+        SoleTrader -> ToBeConfirmed, UkProperty -> Available, QuarterlyUpdates -> Available
+      ))
+      vendor.isQuarterlyReady(Seq(SoleTrader)) mustBe false
+      vendor.isQuarterlyReady(Seq(UkProperty)) mustBe true
+      vendor.isQuarterlyReady(Seq(OverseasProperty)) mustBe false
+      vendor.copy(filters = vendor.filters + (QuarterlyUpdates -> ToBeConfirmed))
+        .isQuarterlyReady(Seq(UkProperty)) mustBe false
+    }
+
+    "read the new features with data-driven statuses without replacing legacy keys" in {
+      val filters = Json.obj(
+        TrustsOrEstates.key -> ToBeConfirmed.key,
+        AveragingRelief.key -> Available.key,
+        ResidenceAndFIGRegime.key -> Intended.key,
+        TrustIncome.key -> Available.key,
+        AveragingAdjustment.key -> Intended.key,
+        Employment.key -> ToBeConfirmed.key
+      )
+      val result = (fullJson ++ Json.obj("filters" -> filters)).as[SoftwareVendorModel]
+      result.filters mustBe Map(
+        TrustsOrEstates -> ToBeConfirmed,
+        AveragingRelief -> Available,
+        ResidenceAndFIGRegime -> Intended,
+        TrustIncome -> Available,
+        AveragingAdjustment -> Intended,
+        Employment -> ToBeConfirmed
+      )
+    }
+
+    "calculate tax-return status from selected requirements" when {
+      val vendor = softwareVendorModelBase.copy(filters = Map(
+        TaxReturn -> Available,
+        Employment -> Intended,
+        TrustsOrEstates -> ToBeConfirmed,
+        AveragingRelief -> Available,
+        ResidenceAndFIGRegime -> NotApplicable
+      ))
+
+      "no unconfirmed requirement is selected" in {
+        vendor.eoyStatus(Seq(AveragingRelief)) mustBe Some(Available)
+        vendor.eoyStatus(Seq(Employment)) mustBe Some(Intended)
+      }
+
+      "an unconfirmed requirement overrides an in-development requirement" in {
+        vendor.eoyStatus(Seq(Employment, TrustsOrEstates)) mustBe Some(ToBeConfirmed)
+      }
+
+      "an existing feature is unconfirmed" in {
+        vendor.copy(filters = vendor.filters + (Employment -> ToBeConfirmed))
+          .eoyStatus(Seq(Employment)) mustBe Some(ToBeConfirmed)
+      }
+
+      "the tax-return feature itself is unconfirmed" in {
+        vendor.copy(filters = vendor.filters + (TaxReturn -> ToBeConfirmed))
+          .eoyStatus(Seq(Employment)) mustBe Some(ToBeConfirmed)
+      }
+
+      "the tax-return feature is unconfirmed without selected non-mandated requirements" in {
+        vendor.copy(filters = vendor.filters + (TaxReturn -> ToBeConfirmed))
+          .eoyStatus(Seq.empty) mustBe Some(ToBeConfirmed)
+      }
+
+      "an unselected unconfirmed feature does not affect a ready tax return" in {
+        vendor.eoyStatus(Seq(AveragingRelief)) mustBe Some(Available)
+        vendor.eoyStatus(Seq.empty) mustBe Some(Available)
+      }
+
+      "the tax-return feature is missing or not included despite a selected unconfirmed feature" in {
+        Seq(vendor.filters - TaxReturn, vendor.filters + (TaxReturn -> NotApplicable)).foreach { filters =>
+          withClue(s"tax return status: ${filters.get(TaxReturn)}: ") {
+            vendor.copy(filters = filters).eoyStatus(Seq(TrustsOrEstates)) mustBe Some(NotApplicable)
+          }
+        }
+      }
+
+      "a required feature is missing or not included" in {
+        vendor.eoyStatus(Seq(TrustsOrEstates, ResidenceAndFIGRegime)) mustBe Some(NotApplicable)
+        vendor.eoyStatus(Seq(TrustsOrEstates, UkInterest)) mustBe Some(NotApplicable)
+      }
+
+      "tax returns are not included and no non-mandated requirement is selected" in {
+        vendor.copy(filters = Map.empty).eoyStatus(Seq.empty) mustBe None
+      }
+    }
+
     "read from json correctly" when {
       "the json is complete" in {
         Json.fromJson[SoftwareVendorModel](fullJson) mustBe JsSuccess(fullSoftwareVendorModel)
