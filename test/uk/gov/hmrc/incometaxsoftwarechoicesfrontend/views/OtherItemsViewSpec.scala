@@ -199,6 +199,22 @@ class OtherItemsViewSpec extends ViewSpec {
             value = "high-income-child-benefit-charge",
           )
         }
+        "debug averaging relief checkbox rendering" in {
+
+          println("Number of checkbox groups: " +
+            form.select(".govuk-checkboxes").size())
+
+          println("Number of checkbox items: " +
+            form.select(".govuk-checkboxes__item").size())
+
+          println("Averaging Relief inputs: " +
+            form.select("input[value=averaging-relief]").size())
+
+          println("Checkbox values: " +
+            form.select(".govuk-checkboxes input").eachAttr("value"))
+
+        }
+
         "has a checkbox for Averaging Relief" in {
           form.mustHaveCheckbox("fieldSet")(
             checkbox = 9,

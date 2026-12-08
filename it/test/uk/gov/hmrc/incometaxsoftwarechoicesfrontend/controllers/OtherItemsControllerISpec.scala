@@ -37,18 +37,19 @@ class OtherItemsControllerISpec extends ComponentSpecBase with BeforeAndAfterEac
     "redirect to the service index" when {
       "there is nothing saved in the database for this user" in {
         val res = SoftwareChoicesFrontend.getOtherItems
-
         res should have(
           httpStatus(SEE_OTHER),
           redirectURI(routes.IndexController.index.url)
         )
       }
     }
+
     "display the page" when {
       "the other items page has not been answered previously" in {
         val userAnswers = UserAnswers()
           .set(EnterSoftwareNamePage, RecognisedSoftwareProduct).get
         setupAnswers(SessionId, Some(userAnswers))
+
         val res = SoftwareChoicesFrontend.getOtherItems
 
         res should have(
@@ -61,16 +62,22 @@ class OtherItemsControllerISpec extends ComponentSpecBase with BeforeAndAfterEac
           checkboxSelected("otherItems-5", None),
           checkboxSelected("otherItems-6", None),
           checkboxSelected("otherItems-7", None),
-          checkboxSelected("otherItems-9", None)
+          checkboxSelected("otherItems-8", None),
+          checkboxSelected("otherItems-9", None),
+          checkboxSelected("otherItems-10", None),
+          checkboxSelected("otherItems-12", None)
         )
+
         res.body.contains(RecognisedSoftwareProduct.name) shouldBe true
       }
+
       "the other items page has been answered previously with other items selections by an individual" in {
         val userAnswers = UserAnswers()
           .set(EnterSoftwareNamePage, RecognisedSoftwareProduct).get
           .set(OtherItemsPage, otherItemsFilters).get
           .set(UserTypePage, SoleTraderOrLandlord).get
         setupAnswers(SessionId, Some(userAnswers))
+
         val res = SoftwareChoicesFrontend.getOtherItems
 
         res should have(
@@ -84,16 +91,21 @@ class OtherItemsControllerISpec extends ComponentSpecBase with BeforeAndAfterEac
           checkboxSelected("otherItems-6", Some(MarriageAllowance.key)),
           checkboxSelected("otherItems-7", Some(VoluntaryClass2NationalInsurance.key)),
           checkboxSelected("otherItems-8", Some(HighIncomeChildBenefitCharge.key)),
-          checkboxSelected("otherItems-10", None)
+          checkboxSelected("otherItems-9", Some(AveragingRelief.key)),
+          checkboxSelected("otherItems-10", None),
+          checkboxSelected("otherItems-11", None)
         )
+
         res.body.contains(RecognisedSoftwareProduct.name) shouldBe true
       }
+
       "the other items page has been answered previously with none selected by an agent" in {
         val userAnswers = UserAnswers()
           .set(EnterSoftwareNamePage, RecognisedSoftwareProduct).get
           .set(OtherItemsPage, Seq.empty).get
           .set(UserTypePage, UserType.Agent).get
         setupAnswers(SessionId, Some(userAnswers))
+
         val res = SoftwareChoicesFrontend.getOtherItems
 
         res should have(
@@ -107,8 +119,11 @@ class OtherItemsControllerISpec extends ComponentSpecBase with BeforeAndAfterEac
           checkboxSelected("otherItems-6", None),
           checkboxSelected("otherItems-7", None),
           checkboxSelected("otherItems-8", None),
-          checkboxSelected("otherItems-10", Some("none"))
+          checkboxSelected("otherItems-9", None),
+          checkboxSelected("otherItems-10", None),
+          checkboxSelected("otherItems-12", Some("none"))
         )
+
         res.body.contains(RecognisedSoftwareProduct.name) shouldBe true
       }
     }
@@ -118,20 +133,19 @@ class OtherItemsControllerISpec extends ComponentSpecBase with BeforeAndAfterEac
     "there is nothing saved in the database for this user" should {
       "redirect to the service index" in {
         val res = SoftwareChoicesFrontend.postOtherItems(Some(Seq(PaymentsIntoAPrivatePension)))
-
         res should have(
           httpStatus(SEE_OTHER),
           redirectURI(routes.IndexController.index.url)
         )
       }
     }
+
     "not in edit mode" should {
       "save answers and redirect to the accounting period page" when {
         "they submit a single other item" in {
           setupAnswers(SessionId, None)
 
           val res = SoftwareChoicesFrontend.postOtherItems(Some(Seq(PaymentsIntoAPrivatePension)))
-
           res should have(
             httpStatus(SEE_OTHER),
             redirectURI(routes.AccountingPeriodController.show().url)
@@ -139,11 +153,23 @@ class OtherItemsControllerISpec extends ComponentSpecBase with BeforeAndAfterEac
 
           getPageData(SessionId, OtherItemsPage) shouldBe Some(Seq(PaymentsIntoAPrivatePension))
         }
+
+        "they submit Averaging Relief" in {
+          setupAnswers(SessionId, None)
+
+          val res = SoftwareChoicesFrontend.postOtherItems(Some(Seq(AveragingRelief)))
+          res should have(
+            httpStatus(SEE_OTHER),
+            redirectURI(routes.AccountingPeriodController.show().url)
+          )
+
+          getPageData(SessionId, OtherItemsPage) shouldBe Some(Seq(AveragingRelief))
+        }
+
         "they submit multiple other items" in {
           setupAnswers(SessionId, None)
 
           val res = SoftwareChoicesFrontend.postOtherItems(Some(otherItemsFilters.map(_.key)))
-
           res should have(
             httpStatus(SEE_OTHER),
             redirectURI(routes.AccountingPeriodController.show().url)
@@ -151,11 +177,11 @@ class OtherItemsControllerISpec extends ComponentSpecBase with BeforeAndAfterEac
 
           getPageData(SessionId, OtherItemsPage) shouldBe Some(otherItemsFilters)
         }
+
         "they submit none for their other items" in {
           setupAnswers(SessionId, None)
 
           val res = SoftwareChoicesFrontend.postOtherItems(Some(Seq.empty))
-
           res should have(
             httpStatus(SEE_OTHER),
             redirectURI(routes.AccountingPeriodController.show().url)
@@ -165,11 +191,11 @@ class OtherItemsControllerISpec extends ComponentSpecBase with BeforeAndAfterEac
         }
       }
     }
+
     "in edit mode" should {
       "save answers and redirect to the check your answers page" when {
         "they submit a single other item" in {
           setPageData(SessionId, OtherItemsPage, Seq.empty)
-
           val res = SoftwareChoicesFrontend.postOtherItems(Some(Seq(PaymentsIntoAPrivatePension)), editMode = true)
 
           res should have(
@@ -179,9 +205,22 @@ class OtherItemsControllerISpec extends ComponentSpecBase with BeforeAndAfterEac
 
           getPageData(SessionId, OtherItemsPage) shouldBe Some(Seq(PaymentsIntoAPrivatePension))
         }
-        "they submit multiple other items" in {
+
+        "they submit Averaging Relief" in {
           setPageData(SessionId, OtherItemsPage, Seq.empty)
 
+          val res = SoftwareChoicesFrontend.postOtherItems(Some(Seq(AveragingRelief)), editMode = true)
+
+          res should have(
+            httpStatus(SEE_OTHER),
+            redirectURI(routes.CheckYourAnswersController.show().url)
+          )
+
+          getPageData(SessionId, OtherItemsPage) shouldBe Some(Seq(AveragingRelief))
+        }
+
+        "they submit multiple other items" in {
+          setPageData(SessionId, OtherItemsPage, Seq.empty)
           val res = SoftwareChoicesFrontend.postOtherItems(Some(otherItemsFilters.map(_.key)), editMode = true)
 
           res should have(
@@ -191,9 +230,9 @@ class OtherItemsControllerISpec extends ComponentSpecBase with BeforeAndAfterEac
 
           getPageData(SessionId, OtherItemsPage) shouldBe Some(otherItemsFilters)
         }
+
         "they submit none for their other items" in {
           setPageData(SessionId, OtherItemsPage, otherItemsFilters)
-
           val res = SoftwareChoicesFrontend.postOtherItems(Some(Seq.empty), editMode = true)
 
           res should have(
@@ -205,10 +244,10 @@ class OtherItemsControllerISpec extends ComponentSpecBase with BeforeAndAfterEac
         }
       }
     }
+
     "the user has no checkboxes selected" should {
       "return a bad request" in {
         setupAnswers(SessionId, None)
-
         val res = SoftwareChoicesFrontend.postOtherItems(None)
 
         res should have(
@@ -219,10 +258,10 @@ class OtherItemsControllerISpec extends ComponentSpecBase with BeforeAndAfterEac
         getPageData(SessionId, OtherItemsPage) shouldBe None
       }
     }
+
     "the user has other items and the none checkbox selected" should {
       "return a bad request" in {
         setupAnswers(SessionId, None)
-
         val res = SoftwareChoicesFrontend.postOtherItems(Some(otherItemsFilters.map(_.key) :+ OtherItemsForm.noneKey))
 
         res should have(
@@ -239,6 +278,7 @@ class OtherItemsControllerISpec extends ComponentSpecBase with BeforeAndAfterEac
     "return to additional income page when not in edit mode" in {
       otherItemsController.backUrl(editMode = false) shouldBe routes.AdditionalIncomeSourcesController.show().url
     }
+
     "return to check your answers when in edit mode" in {
       otherItemsController.backUrl(editMode = true) shouldBe routes.CheckYourAnswersController.show().url
     }
@@ -260,7 +300,7 @@ class OtherItemsControllerISpec extends ComponentSpecBase with BeforeAndAfterEac
     StudentLoans,
     MarriageAllowance,
     VoluntaryClass2NationalInsurance,
-    HighIncomeChildBenefitCharge
+    HighIncomeChildBenefitCharge,
+    AveragingRelief
   )
-
 }

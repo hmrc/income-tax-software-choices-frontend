@@ -113,7 +113,9 @@ trait ViewSpec extends AnyWordSpecLike with Matchers with GuiceOneAppPerSuite {
 
       validateFieldSetLegend(fieldSet, legend, isHeading, isLegendHidden, checkpoint)
 
-      val item: Element = checkboxGroup.select(s".govuk-checkboxes__item:has(input[value='$value'])").first()
+      val item: Element = checkboxGroup.selectHead(
+        s".govuk-checkboxes__item:has(input[name='$name'][value='$value'])"
+      )
 
       checkpoint {
         item.selectHead("input").attr("name") shouldBe name
