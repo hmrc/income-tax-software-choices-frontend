@@ -209,7 +209,7 @@ class AdditionalIncomeSourceViewSpec extends ViewSpec  with BeforeAndAfterEach {
         }
         "has a checkbox for trusts-or-estates-income" in {
           form.mustHaveCheckbox("fieldSet")(
-            checkbox = 8,
+            checkbox = 9,
             legend = AdditionalIncomeSourcesPageContent.headingIndividual,
             isHeading = false,
             isLegendHidden = true,
@@ -220,7 +220,7 @@ class AdditionalIncomeSourceViewSpec extends ViewSpec  with BeforeAndAfterEach {
         }
         "has a checkbox for None" in {
           form.mustHaveCheckbox("fieldSet")(
-            checkbox = 10,
+            checkbox = 11,
             legend = AdditionalIncomeSourcesPageContent.headingIndividual,
             isHeading = false,
             isLegendHidden = true,

@@ -226,7 +226,7 @@ class OtherItemsViewSpec extends ViewSpec {
         }
         "has a checkbox for None of these" in {
           form.mustHaveCheckbox("fieldSet")(
-            checkbox = 11,
+            checkbox = 12,
             legend = OtherItemsPageContent.headingIndividual,
             isHeading = false,
             isLegendHidden = true,
