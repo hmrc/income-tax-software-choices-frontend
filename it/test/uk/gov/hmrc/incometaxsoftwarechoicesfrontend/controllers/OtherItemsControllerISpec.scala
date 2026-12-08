@@ -93,7 +93,7 @@ class OtherItemsControllerISpec extends ComponentSpecBase with BeforeAndAfterEac
           checkboxSelected("otherItems-8", Some(HighIncomeChildBenefitCharge.key)),
           checkboxSelected("otherItems-9", Some(AveragingRelief.key)),
           checkboxSelected("otherItems-10", None),
-          checkboxSelected("otherItems-11", None)
+          checkboxSelected("otherItems-12", None)
         )
 
         res.body.contains(RecognisedSoftwareProduct.name) shouldBe true

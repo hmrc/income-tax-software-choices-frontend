@@ -89,7 +89,6 @@ class AdditionalIncomeSourcesControllerISpec extends ComponentSpecBase with Befo
           checkboxSelected("additionalIncome-7", Some(ForeignDividends.key)),
           checkboxSelected("additionalIncome-8", Some(ForeignInterest.key)),
           checkboxSelected("additionalIncome-9", Some(TrustsOrEstates.key)),
-          checkboxSelected("additionalIncome-10", None),
           checkboxSelected("additionalIncome-11", None)
         )
 
