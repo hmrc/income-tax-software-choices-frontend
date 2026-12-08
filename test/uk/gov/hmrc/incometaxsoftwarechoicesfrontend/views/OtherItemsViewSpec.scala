@@ -286,7 +286,7 @@ private object OtherItemsPageContent {
   val voluntaryClass2Nic = "Voluntary Class 2 National Insurance"
   val highIncomeChildBenefitCharge = "High Income Child Benefit Charge"
   val averagingRelief = "Averaging relief"
-  val residenceAndRemittance = "Residence and remittance"
+  val residenceAndRemittance = "Residence and foreign income and gains (FIG) regime"
   val noneOfThese = "None of these"
   val continue = "Continue"
 }
