@@ -207,6 +207,17 @@ class AdditionalIncomeSourceViewSpec extends ViewSpec  with BeforeAndAfterEach {
             value = "foreign-interest",
           )
         }
+        "has a checkbox for trusts-or-estates-income" in {
+          form.mustHaveCheckbox("fieldSet")(
+            checkbox = 8,
+            legend = AdditionalIncomeSourcesPageContent.headingIndividual,
+            isHeading = false,
+            isLegendHidden = true,
+            name = "additionalIncome[]",
+            label = AdditionalIncomeSourcesPageContent.trustsOrEstates,
+            value = "trusts-or-estates",
+          )
+        }
         "has a checkbox for None" in {
           form.mustHaveCheckbox("fieldSet")(
             checkbox = 10,
@@ -251,6 +262,7 @@ private object AdditionalIncomeSourcesPageContent {
   val partnerIncomeFromPartnership = "Partner income from a partnership"
   val foreignDividends = "Foreign dividends"
   val foreignInterest = "Foreign interest"
+  val trustsOrEstates = "Trusts or estates income"
   val none = "None of these"
   val continue = "Continue"
 }
