@@ -199,6 +199,28 @@ class OtherItemsViewSpec extends ViewSpec {
             value = "high-income-child-benefit-charge",
           )
         }
+        "has a checkbox for AR" in {
+          form.mustHaveCheckbox("fieldSet")(
+            checkbox = 9,
+            legend = OtherItemsPageContent.headingIndividual,
+            isHeading = false,
+            isLegendHidden = true,
+            name = "otherItems[]",
+            label = OtherItemsPageContent.averagingRelief,
+            value = "averaging-relief",
+          )
+        }
+        "has a checkbox for Residents and " in {
+          form.mustHaveCheckbox("fieldSet")(
+            checkbox = 10,
+            legend = OtherItemsPageContent.headingIndividual,
+            isHeading = false,
+            isLegendHidden = true,
+            name = "otherItems[]",
+            label = OtherItemsPageContent.residenceAndRemittance,
+            value = "residence-and-fig-regime",
+          )
+        }
         "has a divider checkbox" in {
           form.select(".govuk-checkboxes__divider").text shouldBe "or"
         }
@@ -247,6 +269,8 @@ private object OtherItemsPageContent {
   val marriageAllowance = "Marriage Allowance"
   val voluntaryClass2Nic = "Voluntary Class 2 National Insurance"
   val highIncomeChildBenefitCharge = "High Income Child Benefit Charge"
+  val averagingRelief = "Averaging relief"
+  val residenceAndRemittance = "Residence and remittance"
   val noneOfThese = "None of these"
   val continue = "Continue"
 }
