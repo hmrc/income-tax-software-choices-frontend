@@ -199,7 +199,7 @@ class OtherItemsViewSpec extends ViewSpec {
             value = "high-income-child-benefit-charge",
           )
         }
-        "has a checkbox for AR" in {
+        "has a checkbox for Averaging Relief" in {
           form.mustHaveCheckbox("fieldSet")(
             checkbox = 9,
             legend = OtherItemsPageContent.headingIndividual,
@@ -210,7 +210,7 @@ class OtherItemsViewSpec extends ViewSpec {
             value = "averaging-relief",
           )
         }
-        "has a checkbox for Residents and " in {
+        "has a checkbox for Residence and remittance" in {
           form.mustHaveCheckbox("fieldSet")(
             checkbox = 10,
             legend = OtherItemsPageContent.headingIndividual,
@@ -226,7 +226,7 @@ class OtherItemsViewSpec extends ViewSpec {
         }
         "has a checkbox for None of these" in {
           form.mustHaveCheckbox("fieldSet")(
-            checkbox = 10,
+            checkbox = 11,
             legend = OtherItemsPageContent.headingIndividual,
             isHeading = false,
             isLegendHidden = true,
