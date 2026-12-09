@@ -20,14 +20,15 @@ import org.jsoup.Jsoup
 import org.scalatest.BeforeAndAfterEach
 import play.api.http.Status.*
 import play.api.test.Helpers.{await, defaultAwaitTimeout}
+import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.config.featureswitch.FeatureSwitch.NewNonMandatedIncomeSources
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.helpers.IntegrationTestConstants.SessionId
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.helpers.{ComponentSpecBase, DatabaseHelper}
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.AccountingPeriod.{FirstAprilToThirtyFirstMarch, OtherAccountingPeriod, SixthAprilToFifthApril}
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.JourneyType.{Check, Find}
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.SoftwareType.{Recognised, Unrecognised}
-import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.UserType.SoleTraderOrLandlord
+import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.UserType.{Agent, SoleTraderOrLandlord}
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.VendorFilter.*
-import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.{SoftwareProduct, UserAnswers, UserFilters}
+import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.{SoftwareProduct, UserAnswers, UserFilters, VendorFilter}
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.pages.*
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.views.PageContentBase
 
@@ -35,6 +36,7 @@ class CheckYourAnswersControllerISpec extends ComponentSpecBase with BeforeAndAf
 
   private val recognisedProduct = SoftwareProduct(3, "Vendor 03", Recognised)
   private val unrecognisedProduct = SoftwareProduct(0, "", Unrecognised)
+  private val newNonMandatedIncomeTypes: Seq[VendorFilter] = Seq(TrustsOrEstates, AveragingRelief, ResidenceAndFIGRegime)
 
   s"GET ${routes.CheckYourAnswersController.show().url}" when {
     "there are no existing page answers" should {
@@ -401,6 +403,45 @@ class CheckYourAnswersControllerISpec extends ComponentSpecBase with BeforeAndAf
         }
       }
 
+      "route each new TBC income type to the check TBC page when the feature switch is enabled" in {
+        sys.props += NewNonMandatedIncomeSources.name -> "true"
+        newNonMandatedIncomeTypes.foreach { incomeType =>
+          withClue(s"selected income type $incomeType: ") {
+            setupAnswers(SessionId, Some(tbcAnswers(Check, withProduct = true, incomeType = incomeType)))
+            val res = SoftwareChoicesFrontend.postCheckYourAnswers()
+            res should have(
+              httpStatus(SEE_OTHER),
+              redirectURI(routes.ToBeConfirmedCheckController.show().url)
+            )
+          }
+        }
+      }
+
+      "route each new TBC income type to the find TBC page when the feature switch is enabled" in {
+        sys.props += NewNonMandatedIncomeSources.name -> "true"
+        newNonMandatedIncomeTypes.foreach { incomeType =>
+          withClue(s"selected income type $incomeType: ") {
+            setupAnswers(SessionId, Some(tbcAnswers(Find, withProduct = false, incomeType = incomeType)))
+            val res = SoftwareChoicesFrontend.postCheckYourAnswers()
+            res should have(
+              httpStatus(SEE_OTHER),
+              redirectURI(routes.ToBeConfirmedFindController.show().url)
+            )
+          }
+        }
+      }
+
+      "not redirect to a TBC page when the feature switch is disabled" in {
+        setupAnswers(SessionId, Some(tbcAnswers(Check, withProduct = true)))
+
+        val res = SoftwareChoicesFrontend.postCheckYourAnswers()
+
+        res should have(
+          httpStatus(SEE_OTHER),
+          redirectURI(routes.PartiallyCompatibleController.show().url)
+        )
+      }
+
       "redirect to the software results page when there are all-in-one vendors in the check journey when software type is not set to recognised" in {
         val userAnswers = UserAnswers()
           .set(BusinessIncomePage, Seq(SoleTrader, UkProperty, OverseasProperty)).get
@@ -427,7 +468,13 @@ class CheckYourAnswersControllerISpec extends ComponentSpecBase with BeforeAndAf
 
   override def beforeEach(): Unit = {
     super.beforeEach()
+    sys.props.remove(NewNonMandatedIncomeSources.name)
     await(userFiltersRepository.collection.drop().toFuture())
+  }
+
+  override def afterEach(): Unit = {
+    sys.props.remove(NewNonMandatedIncomeSources.name)
+    super.afterEach()
   }
 
   lazy val controller: CheckYourAnswersController = app.injector.instanceOf[CheckYourAnswersController]
@@ -436,6 +483,21 @@ class CheckYourAnswersControllerISpec extends ComponentSpecBase with BeforeAndAf
     id = SessionId,
     answers = answers
   )
+
+  private def tbcAnswers(journey: uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.JourneyType,
+                         withProduct: Boolean,
+                         incomeType: VendorFilter = AveragingRelief): UserAnswers = {
+    val answers = UserAnswers()
+      .set(HowYouFindSoftwarePage, journey).get
+      .set(UserTypePage, Agent).get
+      .set(BusinessIncomePage, Seq(SoleTrader)).get
+      .set(AdditionalIncomeSourcesPage, Seq(incomeType)).get
+      .set(OtherItemsPage, Seq.empty).get
+      .set(AccountingPeriodPage, Seq(SixthAprilToFifthApril)).get
+
+    if (withProduct) answers.set(EnterSoftwareNamePage, SoftwareProduct(109, "vendor 09", Recognised)).get
+    else answers
+  }
 
   object SummaryListKeys {
     val userType = "User type"

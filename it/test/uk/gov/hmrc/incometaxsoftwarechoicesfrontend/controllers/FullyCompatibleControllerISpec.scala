@@ -47,7 +47,7 @@ class FullyCompatibleControllerISpec
 
       setupAnswers(SessionId, Some(userAnswers))
 
-      val res = SoftwareChoicesFrontend.getFullyCompatible()
+      val res = SoftwareChoicesFrontend.getFullyCompatible
 
       res should have(
         httpStatus(OK),
@@ -61,7 +61,7 @@ class FullyCompatibleControllerISpec
 
       setupAnswers(SessionId, Some(userAnswers))
 
-      val res = SoftwareChoicesFrontend.getFullyCompatible()
+      val res = SoftwareChoicesFrontend.getFullyCompatible
 
       res should have(
         httpStatus(INTERNAL_SERVER_ERROR)

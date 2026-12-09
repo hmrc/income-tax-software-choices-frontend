@@ -387,10 +387,39 @@ unsuitable-software.para2 = You can also search for other software packages that
 
 # Getting Started template
 getting-started.heading = Getting started with this software
+getting-started.product-website.text = Learn more about this software on the {0} website
 getting-started.p1 = The following will need to be completed, if not already done so:
+getting-started.p1.nmit = If you have not already done so, you must:
 getting-started.sign-up.text.individual = sign up for Making Tax Digital for Income Tax
 getting-started.sign-up.link.individual = https://www.gov.uk/guidance/sign-up-for-making-tax-digital-for-income-tax
 getting-started.sign-up.text.agent = sign up your client for Making Tax Digital for Income Tax
 getting-started.sign-up.link.agent = https://www.gov.uk/guidance/sign-up-your-client-for-making-tax-digital-for-income-tax
 getting-started.authorise.text = authorise this software for HMRC
 getting-started.authorise.link = https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax/get-your-software-ready
+
+# To be confirmed pages
+to-be-confirmed.trusts-or-estates = trusts or estates income
+to-be-confirmed.averaging-relief = averaging relief
+to-be-confirmed.residence-and-fig-regime = residence and foreign income and gains (FIG) regime
+
+to-be-confirmed-check.title = We cannot confirm {0} will report {1}
+to-be-confirmed-check.title.end-multiple = all the required income
+to-be-confirmed-check.p1 = This software currently supports most of your income, but it cannot report{0}
+to-be-confirmed-check.p2.single = No other Making Tax Digital for Income Tax software can report {0} yet.
+to-be-confirmed-check.p2.multiple = No other Making Tax Digital for Income Tax software can report these income types or items yet.
+to-be-confirmed-check.sub-heading = Before you continue
+to-be-confirmed-check.p3.single = Contact this software provider and check if they plan to add {0}. If you do not do this, you might need to change this software later.
+to-be-confirmed-check.p3.multiple = Contact this software provider and check if they plan to add all the income and items you need. If you do not do this, you might need to change this software later.
+
+to-be-confirmed-find.title.individual = Find software to report the rest of your income
+to-be-confirmed-find.title.agent = Find software to report the rest of your client’s income
+to-be-confirmed-find.p1 = There is currently no Making Tax Digital for Income Tax software that can report{0}
+to-be-confirmed-find.p2 = More software that reports {0} will become available on this tool in future.
+to-be-confirmed-find.p2.middle-multiple = these
+to-be-confirmed-find.sub-heading = What to do now
+to-be-confirmed-find.step1.individual = Continue to find software that reports the rest of your income.
+to-be-confirmed-find.step1.agent = Continue to find software that reports the rest of your client’s income.
+to-be-confirmed-find.step2.individual = Contact your preferred software provider and check if they plan to add {0}. If you do not do this, you might need to change your software later.
+to-be-confirmed-find.step2.agent = Contact the preferred software provider and check if they plan to add {0}. If you do not do this, you or your client might need to change software later.
+to-be-confirmed-find.step2.middle-multiple.individual = all your income and items
+to-be-confirmed-find.step2.middle-multiple.agent = all your client’s income and items

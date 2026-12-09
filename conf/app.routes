@@ -61,3 +61,7 @@ GET         /partly-compatible                      uk.gov.hmrc.incometaxsoftwar
 GET         /quarterly-updates-only                 uk.gov.hmrc.incometaxsoftwarechoicesfrontend.controllers.QuarterlyOnlyController.show()
 
 GET         /not-compatible                         uk.gov.hmrc.incometaxsoftwarechoicesfrontend.controllers.NotCompatibleController.show()
+
+GET         /no-products-available                  uk.gov.hmrc.incometaxsoftwarechoicesfrontend.controllers.ToBeConfirmedFindController.show()
+
+GET         /cannot-confirm-software                uk.gov.hmrc.incometaxsoftwarechoicesfrontend.controllers.ToBeConfirmedCheckController.show()

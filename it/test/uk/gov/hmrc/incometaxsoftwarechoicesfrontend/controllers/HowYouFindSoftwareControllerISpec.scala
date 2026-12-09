@@ -41,7 +41,7 @@ class HowYouFindSoftwareControllerISpec extends ComponentSpecBase with BeforeAnd
   s"GET ${routes.HowYouFindSoftwareController.show()}" when {
     "there are no existing page answers" should {
       "display the page with an empty form" in {
-        val res = SoftwareChoicesFrontend.getHowYouFindSoftware()
+        val res = SoftwareChoicesFrontend.getHowYouFindSoftware
 
         res should have(
           httpStatus(OK),
@@ -58,7 +58,7 @@ class HowYouFindSoftwareControllerISpec extends ComponentSpecBase with BeforeAnd
         val userAnswers = UserAnswers().set(HowYouFindSoftwarePage, Check).get
         await(userFiltersRepository.set(testUserFilters(userAnswers)))
 
-        val res = SoftwareChoicesFrontend.getHowYouFindSoftware()
+        val res = SoftwareChoicesFrontend.getHowYouFindSoftware
 
         res should have(
           httpStatus(OK),
@@ -70,7 +70,7 @@ class HowYouFindSoftwareControllerISpec extends ComponentSpecBase with BeforeAnd
         val userAnswers = UserAnswers().set(HowYouFindSoftwarePage, Find).get
         await(userFiltersRepository.set(testUserFilters(userAnswers)))
 
-        val res = SoftwareChoicesFrontend.getHowYouFindSoftware()
+        val res = SoftwareChoicesFrontend.getHowYouFindSoftware
 
         res should have(
           httpStatus(OK),
@@ -82,7 +82,7 @@ class HowYouFindSoftwareControllerISpec extends ComponentSpecBase with BeforeAnd
         val userAnswers = UserAnswers().set(HowYouFindSoftwarePage, ViewAll).get
         await(userFiltersRepository.set(testUserFilters(userAnswers)))
 
-        val res = SoftwareChoicesFrontend.getHowYouFindSoftware()
+        val res = SoftwareChoicesFrontend.getHowYouFindSoftware
 
         res should have(
           httpStatus(OK),

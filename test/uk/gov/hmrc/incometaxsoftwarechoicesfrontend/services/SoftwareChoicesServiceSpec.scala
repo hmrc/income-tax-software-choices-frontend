@@ -27,7 +27,6 @@ import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.VendorFilter.*
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.VendorFilterGroups.userTypeFilters
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.*
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.requests.SessionDataRequest
-import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.repositories.UserFiltersRepository
 
 import java.time.LocalDate
 
@@ -69,8 +68,7 @@ class SoftwareChoicesServiceSpec extends PlaySpec with GuiceOneAppPerSuite with 
     filters = filters
   )
  
-  val mockDataService = mock[DataService]
-  val mockUserFiltersRepo = mock[UserFiltersRepository]
+  val mockDataService: DataService = mock[DataService]
 
   override def beforeEach(): Unit = {
     super.beforeEach()
@@ -89,10 +87,7 @@ class SoftwareChoicesServiceSpec extends PlaySpec with GuiceOneAppPerSuite with 
     )
   }
 
-  val service = new SoftwareChoicesService(
-    mockDataService,
-    mockUserFiltersRepo
-  )
+  val service = new SoftwareChoicesService(mockDataService)
 
   "getAllInOneVendors" should {
 
@@ -209,7 +204,7 @@ class SoftwareChoicesServiceSpec extends PlaySpec with GuiceOneAppPerSuite with 
               service.getVendorsWithIntent(selected ++ readiness) mustBe empty
             }
           }
-          SoftwareChoicesService.matchFullyReady(selected)(Seq(vendor)) mustBe empty
+          SoftwareChoicesService.matchFullyReadyOrToBeConfirmed(selected)(Seq(vendor)) mustBe empty
         }
       }
     }
@@ -265,7 +260,8 @@ class SoftwareChoicesServiceSpec extends PlaySpec with GuiceOneAppPerSuite with 
               val result = service.getVendorsWithIntent(Seq(Individual, SoleTrader) ++ selected ++ readiness)
               result.map(_.vendor) mustBe Seq(unconfirmedVendor)
               result.head.eoyStatus mustBe Some(ToBeConfirmed)
-              result.head.eoyReady mustBe Some(true)
+              result.head.eoyReady mustBe Some(false)
+              service.thereAreFullyReadyVendors(Seq(Individual, SoleTrader) ++ selected ++ readiness) mustBe false
             }
           }
         }
@@ -295,6 +291,42 @@ class SoftwareChoicesServiceSpec extends PlaySpec with GuiceOneAppPerSuite with 
             }
           }
         }
+      }
+    }
+
+    "getToBeConfirmedFilterKeys" should {
+      "return only selected filters that are to be confirmed" in {
+        val filters: Map[VendorFilter, FeatureStatus] = Map(
+          Individual -> Available,
+          SoleTrader -> Available,
+          TrustsOrEstates -> ToBeConfirmed,
+          AveragingRelief -> Available,
+          ResidenceAndFIGRegime -> ToBeConfirmed
+        )
+        when(mockDataService.getSoftwareVendors()).thenReturn(
+          SoftwareVendors(LocalDate.now, Seq(intentVendor(1, "TBC vendor", filters)))
+        )
+
+        service.getToBeConfirmedFilterKeys(
+          Seq(Individual, SoleTrader, TrustsOrEstates, AveragingRelief)
+        ) mustBe Seq(TrustsOrEstates.key)
+      }
+
+      "return every selected filter that is to be confirmed" in {
+        val filters: Map[VendorFilter, FeatureStatus] = Map(
+          Individual -> Available,
+          SoleTrader -> Available,
+          TrustsOrEstates -> ToBeConfirmed,
+          AveragingRelief -> ToBeConfirmed,
+          ResidenceAndFIGRegime -> ToBeConfirmed
+        )
+        when(mockDataService.getSoftwareVendors()).thenReturn(
+          SoftwareVendors(LocalDate.now, Seq(intentVendor(1, "TBC vendor", filters)))
+        )
+
+        service.getToBeConfirmedFilterKeys(
+          Seq(Individual, SoleTrader, TrustsOrEstates, ResidenceAndFIGRegime)
+        ) mustBe Seq(TrustsOrEstates.key, ResidenceAndFIGRegime.key)
       }
     }
 
@@ -405,9 +437,9 @@ class SoftwareChoicesServiceSpec extends PlaySpec with GuiceOneAppPerSuite with 
           Visual, Hearing, Motor, Cognitive
         ))(appConfig)
       result.size mustBe 1
-      result(0).vendor.name mustBe "Vendor 02"
-      result(0).quarterlyReady mustBe Some(true)
-      result(0).eoyReady mustBe Some(true)
+      result.head.vendor.name mustBe "Vendor 02"
+      result.head.quarterlyReady mustBe Some(true)
+      result.head.eoyReady mustBe Some(true)
     }
     
     "return vendors with Ready and In Development statuses" in {
@@ -423,9 +455,9 @@ class SoftwareChoicesServiceSpec extends PlaySpec with GuiceOneAppPerSuite with 
       )
       val result = service.getVendorsWithIntent(Seq(Individual, TaxReturn, UkProperty, StudentLoans, StandardUpdatePeriods, Visual)).sortBy(_.vendor.productId)
       result.size mustBe 3
-      result(0).vendor.name mustBe "Vendor 01"
-      result(0).quarterlyReady mustBe Some(true)
-      result(0).eoyReady mustBe Some(true)
+      result.head.vendor.name mustBe "Vendor 01"
+      result.head.quarterlyReady mustBe Some(true)
+      result.head.eoyReady mustBe Some(true)
       result(1).vendor.name mustBe "Vendor 02"
       result(1).quarterlyReady mustBe Some(true)
       result(1).eoyReady mustBe Some(false)
@@ -445,9 +477,9 @@ class SoftwareChoicesServiceSpec extends PlaySpec with GuiceOneAppPerSuite with 
       )
       val result = service.getVendorsWithIntent(Seq(Individual, TaxReturn, UkProperty, StandardUpdatePeriods, Visual))
       result.size mustBe 1
-      result(0).vendor.name mustBe "Vendor 01"
-      result(0).quarterlyReady mustBe Some(true)
-      result(0).eoyReady mustBe None
+      result.head.vendor.name mustBe "Vendor 01"
+      result.head.quarterlyReady mustBe Some(true)
+      result.head.eoyReady mustBe None
 
     }
     
@@ -516,9 +548,9 @@ class SoftwareChoicesServiceSpec extends PlaySpec with GuiceOneAppPerSuite with 
           Visual, Hearing, Motor, Cognitive
         ))
       result.size mustBe 1
-      result(0).vendor.name mustBe "Vendor 03"
-      result(0).quarterlyReady mustBe Some(true)
-      result(0).eoyReady mustBe Some(true)
+      result.head.vendor.name mustBe "Vendor 03"
+      result.head.quarterlyReady mustBe Some(true)
+      result.head.eoyReady mustBe Some(true)
     }
 
     "return 1 vendors if HMRC Assist is selected" in {
@@ -564,9 +596,9 @@ class SoftwareChoicesServiceSpec extends PlaySpec with GuiceOneAppPerSuite with 
           HMRCAssist
         ))
       result.size mustBe 1
-      result(0).vendor.name mustBe "Vendor 02"
-      result(0).quarterlyReady mustBe Some(true)
-      result(0).eoyReady mustBe Some(true)
+      result.head.vendor.name mustBe "Vendor 02"
+      result.head.quarterlyReady mustBe Some(true)
+      result.head.eoyReady mustBe Some(true)
     }
 
     "return 1 vendors if Welsh is selected" in {
@@ -612,9 +644,9 @@ class SoftwareChoicesServiceSpec extends PlaySpec with GuiceOneAppPerSuite with 
           Welsh
         ))
       result.size mustBe 1
-      result(0).vendor.name mustBe "Vendor 03"
-      result(0).quarterlyReady mustBe Some(true)
-      result(0).eoyReady mustBe Some(true)
+      result.head.vendor.name mustBe "Vendor 03"
+      result.head.quarterlyReady mustBe Some(true)
+      result.head.eoyReady mustBe Some(true)
     }
 
     "return 1 vendor if Welsh is selected but Intended" in {
@@ -661,9 +693,9 @@ class SoftwareChoicesServiceSpec extends PlaySpec with GuiceOneAppPerSuite with 
           Welsh
         ))
       result.size mustBe 1
-      result(0).vendor.name mustBe "Vendor 02"
-      result(0).quarterlyReady mustBe Some(true)
-      result(0).eoyReady mustBe Some(true)
+      result.head.vendor.name mustBe "Vendor 02"
+      result.head.quarterlyReady mustBe Some(true)
+      result.head.eoyReady mustBe Some(true)
     }
 
     "return 1 vendor if English is selected but Intended" in {
@@ -710,9 +742,9 @@ class SoftwareChoicesServiceSpec extends PlaySpec with GuiceOneAppPerSuite with 
           English
         ))
       result.size mustBe 1
-      result(0).vendor.name mustBe "Vendor 02"
-      result(0).quarterlyReady mustBe Some(true)
-      result(0).eoyReady mustBe Some(true)
+      result.head.vendor.name mustBe "Vendor 02"
+      result.head.quarterlyReady mustBe Some(true)
+      result.head.eoyReady mustBe Some(true)
     }
 
     "return only vendors that are fully ready when readiness filter applied" when {

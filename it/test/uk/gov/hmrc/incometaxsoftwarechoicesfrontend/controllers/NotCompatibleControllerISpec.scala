@@ -47,7 +47,7 @@ class NotCompatibleControllerISpec
 
       setupAnswers(SessionId, Some(userAnswers))
 
-      val res = SoftwareChoicesFrontend.getNotCompatible()
+      val res = SoftwareChoicesFrontend.getNotCompatible
 
       res should have(
         httpStatus(OK),
@@ -61,7 +61,7 @@ class NotCompatibleControllerISpec
 
       setupAnswers(SessionId, Some(userAnswers))
 
-      val res = SoftwareChoicesFrontend.getNotCompatible()
+      val res = SoftwareChoicesFrontend.getNotCompatible
 
       res should have(
         httpStatus(INTERNAL_SERVER_ERROR)

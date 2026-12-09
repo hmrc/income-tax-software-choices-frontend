@@ -20,7 +20,7 @@ import play.api.data.Form
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents, Request}
 import play.twirl.api.Html
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.config.AppConfig
-import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.config.featureswitch.FeatureSwitch.ExplicitAudits
+import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.config.featureswitch.FeatureSwitch.{ExplicitAudits, NewNonMandatedIncomeSources}
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.config.featureswitch.FeatureSwitching
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.controllers.actions.{RequireUserDataRefiner, SessionIdentifierAction}
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.forms.FiltersForm
@@ -57,7 +57,8 @@ class SearchSoftwareController @Inject()(searchSoftwareView: SearchSoftwareView,
     val model = SoftwareChoicesResultsViewModel(
       vendorsWithIntent = softwareChoicesService.getVendorsWithIntent(finalFilters),
       isUnguided = isUnguided(request.journey),
-      isAgent = isAgent(request.userType)
+      isAgent = isAgent(request.userType),
+      thereAreFullyReadyVendors = softwareChoicesService.thereAreFullyReadyVendors(finalFilters)
     )
 
     if (isEnabled(ExplicitAudits)) auditService.auditSearchResults(request.userFilters, model.vendorsWithIntent.map(_.vendor.name))
@@ -75,7 +76,8 @@ class SearchSoftwareController @Inject()(searchSoftwareView: SearchSoftwareView,
       val model = SoftwareChoicesResultsViewModel(
         vendorsWithIntent = softwareChoicesService.getVendorsWithIntent(userFilters.finalFilters),
         isUnguided = isUnguided(request.journey),
-        isAgent = isAgent(request.userType)
+        isAgent = isAgent(request.userType),
+        thereAreFullyReadyVendors = softwareChoicesService.thereAreFullyReadyVendors(userFilters.finalFilters)
       )
       if (isEnabled(ExplicitAudits)) auditService.auditSearchResults(userFilters, model.vendorsWithIntent.map(_.vendor.name))
       Ok(view(model, FiltersForm.form.fill(filters)))
@@ -83,7 +85,6 @@ class SearchSoftwareController @Inject()(searchSoftwareView: SearchSoftwareView,
   }
 
   def clear(): Action[AnyContent] = (identify andThen requireData).async { request =>
-    given Request[AnyContent] = request
     update(FiltersFormModel())(request) map { _ =>
       Redirect(routes.SearchSoftwareController.show())
     }
@@ -122,11 +123,12 @@ class SearchSoftwareController @Inject()(searchSoftwareView: SearchSoftwareView,
     val isQuarterlyReady = foundVendor.flatMap(_.quarterlyReady)
     val isEoyReady = foundVendor.flatMap(_.eoyReady)
 
-    (model.isUnguided, journey, productType, isQuarterlyReady, isEoyReady) match {
-      case (true, _, _, _, _) => routes.UserTypeController.show().url
-      case (_, Some(Find), _, _, _) => routes.CheckYourAnswersController.show().url
-      case (_, Some(Check), Some(Recognised), Some(true), None) => routes.QuarterlyOnlyController.show().url
-      case (_, Some(Check), Some(Recognised), None, None) => routes.NotCompatibleController.show().url
+    (model.isUnguided, backLinkShouldBeTheTbcPage(model), journey, productType, isQuarterlyReady, isEoyReady) match {
+      case (true, _, _, _, _, _) => routes.UserTypeController.show().url
+      case (_, true, _, _, _, _) => routes.ToBeConfirmedFindController.show().url
+      case (_, _, Some(Find), _, _, _) => routes.CheckYourAnswersController.show().url
+      case (_, _, Some(Check), Some(Recognised), Some(true), None) => routes.QuarterlyOnlyController.show().url
+      case (_, _, Some(Check), Some(Recognised), None, None) => routes.NotCompatibleController.show().url
       case _ => routes.CheckYourAnswersController.show().url
     }
   }
@@ -134,5 +136,12 @@ class SearchSoftwareController @Inject()(searchSoftwareView: SearchSoftwareView,
   private def isUnguided(journey: Option[JourneyType]) = journey.contains(ViewAll)
 
   private def isAgent(userType: Option[UserType]) = userType.contains(Agent)
+  
+  private def backLinkShouldBeTheTbcPage(model: SoftwareChoicesResultsViewModel): Boolean = {
+    (model.thereAreFullyReadyVendors, model.vendorsWithIntent.nonEmpty, isEnabled(NewNonMandatedIncomeSources)) match {
+      case (false, true, true) => true
+      case _ => false
+    }
+  }
 
 }

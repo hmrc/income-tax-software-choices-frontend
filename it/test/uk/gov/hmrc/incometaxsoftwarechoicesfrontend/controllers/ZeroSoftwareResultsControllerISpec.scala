@@ -28,7 +28,7 @@ class ZeroSoftwareResultsControllerISpec extends ComponentSpecBase with BeforeAn
     s"return $OK" in {
       setupAnswers(SessionId, None)
 
-      val result = SoftwareChoicesFrontend.getZeroSoftwareResults()
+      val result = SoftwareChoicesFrontend.getZeroSoftwareResults
 
       result should have(
         httpStatus(OK),

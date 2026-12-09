@@ -24,12 +24,26 @@
     hmrcNewTabLinkHelper: HmrcNewTabLinkHelper
 )(implicit appConfig: AppConfig)
 
-@(userType: Option[UserType])(implicit messages: Messages)
+@(userType: Option[UserType], productLink: Option[(String, String)] = None)(implicit messages: Messages)
 
 <div class = "getting-started-section govuk-!-margin-top-6">
     <h2 class="govuk-heading-m">@messages("getting-started.heading")</h2>
+    @productLink.map { case (name, website) =>
+        <p class="govuk-body">
+            @hmrcNewTabLinkHelper(NewTabLinkHelper(
+                text = messages("getting-started.product-website.text", name),
+                href = Some(website)
+            ))
+        </p>
+    }
     <div class="app-getting-started-box govuk-!-margin-bottom-6">
-        <p class="govuk-body">@messages("getting-started.p1")</p>
+        <p class="govuk-body">
+            @if(productLink.isDefined) {
+                @messages("getting-started.p1.nmit")
+            } else {
+                @messages("getting-started.p1")
+            }
+        </p>
         <ul class="govuk-list govuk-list--bullet">
             @defining(userType match {
                 case Some(Agent) => (messages("getting-started.sign-up.text.agent"), messages("getting-started.sign-up.link.agent"))
@@ -49,3 +63,11 @@
         </ul>
     </div>
 </div>
+
+<p class="govuk-body">
+    @hmrcNewTabLinkHelper(NewTabLinkHelper(
+        text = messages("exit-survey.link"),
+        href = Some(appConfig.feedbackUrl),
+        classList = Some("govuk-!-display-none-print")
+    ))
+</p>
