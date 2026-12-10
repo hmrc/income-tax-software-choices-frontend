@@ -262,9 +262,13 @@ def process_for_tbc_filters(vendor, all_vendors):
                     # Vendors with the same name (i.e. the old version of the same vendor) are not updated as they will be overwritten later AND so that the diff printed later is more accurate
                     if tbc_filter in v["filters"] and v["filters"][tbc_filter] == tbc_status and v["name"] != vendor["name"]:
                         del v["filters"][tbc_filter]
-                        vendors_with_tbc_statuses_removed[tbc_filter].extend(v["name"])
+                        if tbc_filter not in vendors_with_tbc_statuses_removed:
+                            vendors_with_tbc_statuses_removed[tbc_filter] = []
+                        vendors_with_tbc_statuses_removed[tbc_filter].append(v["name"])
                 updates_for_tbc_filter_variable.append([vendor["name"], tbc_filter])
-                status_removals_not_to_report[tbc_filter].extend(vendor["name"])
+                if tbc_filter not in status_removals_not_to_report:
+                    status_removals_not_to_report[tbc_filter] = []
+                status_removals_not_to_report[tbc_filter].append(vendor["name"])
             elif "tax-return" in vendor["filters"]:
                 vendor["filters"][tbc_filter] = tbc_status
 
@@ -352,9 +356,9 @@ tbc_status_removals_to_report = correct_tbc_removal_report_input(vendors_with_tb
 
 for tbc_filter, software_names in tbc_status_removals_to_report.items():
     if software_names:
-        print(f"As other vendors have now reported coverage for {tbc_filter} in their software, the following vendors have had {tbc_filter} with 'TBC' status removed from their vendor data:")
+        print(f"As other vendors have now reported coverage for {tbc_filter} in their software, the following vendors updates have been made to the vendor data:")
         for name in software_names:
-            print(f"  {name}")
+            print(f"  {name} has had {tbc_filter} with TBC status removed from its vendor data")
         print("=" * 60)
 
 if len(websites_to_check) > 0:
@@ -365,8 +369,8 @@ if len(websites_to_check) > 0:
 
 if len(updates_for_tbc_filter_variable) > 0:
     print("Updates needed for the TBC_FILTERS variable:")
-    for list in updates_for_tbc_filter_variable:
-        print(f"  {list[0]} has reported that they have coverage for {list[1]}")
+    for update_item in updates_for_tbc_filter_variable:
+        print(f"  {update_item[0]} has reported that they have coverage for {update_item[1]}")
     print("=" * 60)
 
     for filter in list(dict.fromkeys(row[1] for row in updates_for_tbc_filter_variable)):
