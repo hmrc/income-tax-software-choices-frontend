@@ -13,6 +13,12 @@ This file is for the vendor management team to quickly reference the product det
 
 """
 
+# Below is the list of filters that are considered "TBC" (to be confirmed) for all users, correct as of December 2026.
+# When there is a message to update the TBC_FILTERS, this is the variable to update. If new filters are proposed by the business as TBC, they can be added also.
+# Failure to remove filters will not break the script, but will make it less clear for future colleagues, and make the script take slightly longer than necessary to run.
+# When updating, update the date on line 16 also.
+TBC_FILTERS = ["trusts-or-estates", "averaging-relief", "residence-and-fig-regime"]
+
 def ordered_vendor(vendor, product_id):
     result = {"productId": product_id}
     for key in FIELD_ORDER[1:]:
@@ -175,6 +181,8 @@ def process_file(excel_path, data):
         print("=" * 60)
         return data, "errored"
 
+    process_for_tbc_filters(vendor, vendors)
+
     # Trim spaces
     trimmed = trim_and_report(vendor)
     if trimmed:
@@ -240,6 +248,32 @@ def website_reachable(website, website_name, timeout=5):
             websites_to_check.append(f"{website_name}: {website}")
     except requests.RequestException:
         websites_to_check.append(f"{website_name}: {website}")
+
+updates_for_tbc_filter_variable = []
+vendors_with_tbc_statuses_removed = {}
+status_removals_not_to_report = {}
+
+def process_for_tbc_filters(vendor, all_vendors):
+    tbc_status = "TBC"
+    if "filters" in vendor and isinstance(vendor["filters"], dict):
+        for tbc_filter in TBC_FILTERS:
+            if tbc_filter in vendor["filters"] and vendor["filters"][tbc_filter] != tbc_status:
+                for v in all_vendors:
+                    # Vendors with the same name (i.e. the old version of the same vendor) are not updated as they will be overwritten later AND so that the diff printed later is more accurate
+                    if tbc_filter in v["filters"] and v["filters"][tbc_filter] == tbc_status and v["name"] != vendor["name"]:
+                        del v["filters"][tbc_filter]
+                        vendors_with_tbc_statuses_removed[tbc_filter].extend(v["name"])
+                updates_for_tbc_filter_variable.append([vendor["name"], tbc_filter])
+                status_removals_not_to_report[tbc_filter].extend(vendor["name"])
+            elif "tax-return" in vendor["filters"]:
+                vendor["filters"][tbc_filter] = tbc_status
+
+def correct_tbc_removal_report_input(input, exclusions):
+    for input_filter in input:
+        for software_name in input[input_filter]:
+            if exclusions[input_filter] and software_name in exclusions[input_filter]:
+                input[input_filter].remove(software_name)
+    return input
 
 websites_to_check = []
 total_inserted = 0
@@ -314,8 +348,27 @@ print("Files relating to any inserted or updated vendor records have been delete
 print("Any files that were skipped or that caused errors have been maintained for analysis.")
 print("=" * 60)
 
-if (len(websites_to_check) > 0):
+tbc_status_removals_to_report = correct_tbc_removal_report_input(vendors_with_tbc_statuses_removed, status_removals_not_to_report)
+
+for tbc_filter, software_names in tbc_status_removals_to_report.items():
+    if software_names:
+        print(f"As other vendors have now reported coverage for {tbc_filter} in their software, the following vendors have had {tbc_filter} with 'TBC' status removed from their vendor data:")
+        for name in software_names:
+            print(f"  {name}")
+        print("=" * 60)
+
+if len(websites_to_check) > 0:
     print("Check these sites exist")
     for website in websites_to_check:
         print(website)
+    print("=" * 60)
+
+if len(updates_for_tbc_filter_variable) > 0:
+    print("Updates needed for the TBC_FILTERS variable:")
+    for list in updates_for_tbc_filter_variable:
+        print(f"  {list[0]} has reported that they have coverage for {list[1]}")
+    print("=" * 60)
+
+    for filter in list(dict.fromkeys(row[1] for row in updates_for_tbc_filter_variable)):
+        print(f"Remove {filter} from the TBC_FILTERS list variable on line 20 of scripts/vendors/process_vendor.py")
     print("=" * 60)
