@@ -18,12 +18,15 @@ package uk.gov.hmrc.incometaxsoftwarechoicesfrontend.views
 
 import org.jsoup.Jsoup
 import org.jsoup.nodes.{Document, Element}
+import org.scalatest.BeforeAndAfterEach
 import play.api.data.FormError
 import play.twirl.api.HtmlFormat
+import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.config.featureswitch.FeatureSwitch.NewNonMandatedIncomeSources
+import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.config.featureswitch.FeatureSwitching
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.forms.OtherItemsForm
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.views.html.OtherItemsView
 
-class OtherItemsViewSpec extends ViewSpec {
+class OtherItemsViewSpec extends ViewSpec with BeforeAndAfterEach with FeatureSwitching {
 
   private val view = app.injector.instanceOf[OtherItemsView]
   private val formEmptyIndividual: FormError = FormError("otherItems", "other-items.error.non-empty.individual")
@@ -55,6 +58,10 @@ class OtherItemsViewSpec extends ViewSpec {
 
   def document(hasError: Boolean = false, isAgent: Boolean = false): Document = Jsoup.parse(page(hasError, isAgent).body)
 
+  override def beforeEach(): Unit = {
+    super.beforeEach()
+    enable(NewNonMandatedIncomeSources)
+  }
 
   "OtherItemsPage" when {
     "there is an error with an individual's form" must {
@@ -200,6 +207,7 @@ class OtherItemsViewSpec extends ViewSpec {
           )
         }
         "has a checkbox for Averaging Relief" in {
+          enable(NewNonMandatedIncomeSources)
           form.mustHaveCheckbox("fieldSet")(
             checkbox = 9,
             legend = OtherItemsPageContent.headingIndividual,
@@ -211,6 +219,7 @@ class OtherItemsViewSpec extends ViewSpec {
           )
         }
         "has a checkbox for Residence and remittance" in {
+          enable(NewNonMandatedIncomeSources)
           form.mustHaveCheckbox("fieldSet")(
             checkbox = 10,
             legend = OtherItemsPageContent.headingIndividual,
@@ -226,7 +235,7 @@ class OtherItemsViewSpec extends ViewSpec {
         }
         "has a checkbox for None of these" in {
           form.mustHaveCheckbox("fieldSet")(
-            checkbox = 12,
+            checkbox = 10,
             legend = OtherItemsPageContent.headingIndividual,
             isHeading = false,
             isLegendHidden = true,

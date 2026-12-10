@@ -21,10 +21,12 @@ import org.jsoup.nodes.{Document, Element}
 import org.scalatest.BeforeAndAfterEach
 import play.api.data.FormError
 import play.twirl.api.HtmlFormat
+import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.config.featureswitch.FeatureSwitch.NewNonMandatedIncomeSources
+import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.config.featureswitch.FeatureSwitching
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.forms.AdditionalIncomeForm
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.views.html.AdditionalIncomeSourceView
 
-class AdditionalIncomeSourceViewSpec extends ViewSpec  with BeforeAndAfterEach {
+class AdditionalIncomeSourceViewSpec extends ViewSpec  with BeforeAndAfterEach with FeatureSwitching {
   private val view = app.injector.instanceOf[AdditionalIncomeSourceView]
 
   private val formEmptyIndividual: FormError = FormError("additionalIncome", "additional-income-source.error-non-empty.individual")
@@ -52,6 +54,11 @@ class AdditionalIncomeSourceViewSpec extends ViewSpec  with BeforeAndAfterEach {
       softwareName = Some(SoftwareName),
       userTypeString = if (isAgent) "agent" else "individual"
     )
+  }
+
+  override def beforeEach(): Unit = {
+    super.beforeEach()
+    enable(NewNonMandatedIncomeSources)
   }
 
   def document(hasError: Boolean = false, isAgent: Boolean = false): Document = Jsoup.parse(page(hasError, isAgent).body)
@@ -208,6 +215,7 @@ class AdditionalIncomeSourceViewSpec extends ViewSpec  with BeforeAndAfterEach {
           )
         }
         "has a checkbox for trusts-or-estates-income" in {
+          enable(NewNonMandatedIncomeSources)
           form.mustHaveCheckbox("fieldSet")(
             checkbox = 9,
             legend = AdditionalIncomeSourcesPageContent.headingIndividual,
@@ -220,7 +228,7 @@ class AdditionalIncomeSourceViewSpec extends ViewSpec  with BeforeAndAfterEach {
         }
         "has a checkbox for None" in {
           form.mustHaveCheckbox("fieldSet")(
-            checkbox = 11,
+            checkbox = 10,
             legend = AdditionalIncomeSourcesPageContent.headingIndividual,
             isHeading = false,
             isLegendHidden = true,
