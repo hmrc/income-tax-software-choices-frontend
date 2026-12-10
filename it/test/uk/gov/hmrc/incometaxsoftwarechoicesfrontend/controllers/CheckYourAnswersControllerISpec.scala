@@ -91,6 +91,22 @@ class CheckYourAnswersControllerISpec extends ComponentSpecBase with BeforeAndAf
 
         Jsoup.parse(res.body).select("main li").size() shouldBe 20
       }
+      "display labels for trusts or estates and the residence and FIG regime" in {
+        val userAnswers = UserAnswers()
+          .set(BusinessIncomePage, Seq(SoleTrader)).get
+          .set(AdditionalIncomeSourcesPage, Seq(TrustsOrEstates)).get
+          .set(OtherItemsPage, Seq(ResidenceAndFIGRegime)).get
+          .set(AccountingPeriodPage, Seq(SixthAprilToFifthApril)).get
+        await(userFiltersRepository.set(testUserFilters(Some(userAnswers))))
+
+        val res = SoftwareChoicesFrontend.getCheckYourAnswers
+
+        res should have(
+          httpStatus(OK),
+          summaryListRow(SummaryListKeys.otherIncome, "Trusts or estates income"),
+          summaryListRow(SummaryListKeys.otherItems, "Residence and foreign income and gains (FIG) regime")
+        )
+      }
       "display the page with minimal summary lists" in {
         val userAnswers = UserAnswers()
           .set(HowYouFindSoftwarePage, Check).get
