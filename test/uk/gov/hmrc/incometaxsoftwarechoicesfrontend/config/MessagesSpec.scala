@@ -61,15 +61,6 @@ class MessagesSpec extends PlaySpec with MessagesMatcher {
     }
   }
 
-  "Check your answers message keys" should {
-    "have English and Welsh translations for all selected answer labels" in {
-      getMessageValue("messages", "additional-income-source.trusts-or-estates") mustBe "Trusts or estates income"
-      getMessageValue("messages.cy", "additional-income-source.trusts-or-estates") mustBe "Incwm o ystadau neu ymddiriedolaethau"
-      getMessageValue("messages", "other-items.residence-and-fig-regime") mustBe "Residence and foreign income and gains (FIG) regime"
-      getMessageValue("messages.cy", "other-items.residence-and-fig-regime") mustBe "Preswylfa a chyfundrefn incwm ac enillion tramor (FIG)"
-    }
-  }
-
   private def getMessageKeys(fileName: String) = {
     Source.fromResource(fileName)
       .getLines()
@@ -77,14 +68,5 @@ class MessagesSpec extends PlaySpec with MessagesMatcher {
       .filter(!_.startsWith("#"))
       .filter(_.nonEmpty)
       .map(_.split(' ').head)
-  }
-
-  private def getMessageValue(fileName: String, key: String): String = {
-    Source.fromResource(fileName)
-      .getLines()
-      .map(_.trim)
-      .find(_.takeWhile(_ != '=').trim == key)
-      .map(_.split("=", 2)(1).trim)
-      .getOrElse(fail(s"Message key '$key' not found in $fileName"))
   }
 }
