@@ -100,7 +100,7 @@ other-items.marriage-allowance = Marriage Allowance
 other-items.voluntary-class-2-national-insurance = Voluntary Class 2 National Insurance
 other-items.high-income-child-benefit-charge = High Income Child Benefit Charge
 other-items.averaging-relief = Averaging relief
-other-items.residence-and-remittance = Residence and foreign income and gains (FIG) regime
+other-items.residence-and-fig-regime = Residence and foreign income and gains (FIG) regime
 other-items.none-of-these = None of these
 
 other-items.error.non-empty.individual = Select items you need to submit with your tax return or select ‘none of these’
@@ -316,7 +316,7 @@ additional-income-source.private-pension-income                     = Private pe
 additional-income-source.partner-income                             = Partner income from a partnership
 additional-income-source.foreign-dividends                          = Foreign dividends
 additional-income-source.foreign-interest                           = Foreign interest
-additional-income-source.trusts-or-estates-income                   = Trusts or estates income
+additional-income-source.trusts-or-estates                           = Trusts or estates income
 additional-income-source.none                                       = None of these
 additional-income-source.error-non-empty.individual                 = Select the income you need to submit in your tax return or select ‘none of these’
 additional-income-source.error-non-empty.agent                      = Select the income your client needs to submit in their tax return or select ‘none of these’
