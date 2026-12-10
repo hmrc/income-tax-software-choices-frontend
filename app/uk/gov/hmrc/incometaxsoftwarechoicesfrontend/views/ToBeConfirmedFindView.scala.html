@@ -66,9 +66,11 @@
         <li>@step2</li>
     </ol>
 
-    @govukButton(Button(
-        content = Text(messages("base.continue")),
-        href = Some(softwareResultsUrl.url),
-        classes = "govuk-!-display-none-print"
-    ))
+    <p class="govuk-body">
+        @govukButton(Button(
+            content = Text(messages("base.continue")),
+            href = Some(softwareResultsUrl.url),
+            classes = "govuk-!-display-none-print"
+        ))
+    </p>
 }
