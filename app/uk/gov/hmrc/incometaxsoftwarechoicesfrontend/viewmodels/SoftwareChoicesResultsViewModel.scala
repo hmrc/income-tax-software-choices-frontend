@@ -19,5 +19,6 @@ package uk.gov.hmrc.incometaxsoftwarechoicesfrontend.viewmodels
 case class SoftwareChoicesResultsViewModel (
                                              vendorsWithIntent: Seq[VendorSuitabilityViewModel] = Seq.empty,
                                              isUnguided: Boolean = false,
-                                             isAgent: Boolean = false
+                                             isAgent: Boolean = false,
+                                             thereAreFullyReadyVendors: Boolean = true
                                            )

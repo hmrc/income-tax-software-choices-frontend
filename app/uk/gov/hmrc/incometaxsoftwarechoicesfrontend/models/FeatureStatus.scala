@@ -25,6 +25,8 @@ sealed trait FeatureStatus {
 
   def isAvailableOrToBeConfirmed: Boolean = isAvailable || this == FeatureStatus.ToBeConfirmed
   
+  def isToBeConfirmed: Boolean = this == FeatureStatus.ToBeConfirmed
+  
   def isIntended: Boolean = this == FeatureStatus.Intended
   
   def isNotApplicable: Boolean = this == FeatureStatus.NotApplicable

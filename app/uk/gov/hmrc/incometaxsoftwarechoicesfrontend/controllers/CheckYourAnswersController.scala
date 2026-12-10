@@ -19,6 +19,8 @@ package uk.gov.hmrc.incometaxsoftwarechoicesfrontend.controllers
 import play.api.i18n.Messages
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents, Request}
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.config.AppConfig
+import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.config.featureswitch.FeatureSwitch.NewNonMandatedIncomeSources
+import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.config.featureswitch.FeatureSwitching
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.controllers.actions.{RequireUserDataRefiner, SessionIdentifierAction}
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.JourneyType.Check
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.SoftwareType.Recognised
@@ -40,7 +42,7 @@ class CheckYourAnswersController @Inject()(view: CheckYourAnswersView,
                                            mcc: MessagesControllerComponents,
                                            pageAnswersService: PageAnswersService,
                                            val appConfig: AppConfig)
-  extends BaseFrontendController with SummaryListBuilder {
+  extends BaseFrontendController with SummaryListBuilder with FeatureSwitching {
 
   def show(): Action[AnyContent] = (identify andThen requireData) { implicit request =>
     given Request[AnyContent] = request
@@ -53,26 +55,30 @@ class CheckYourAnswersController @Inject()(view: CheckYourAnswersView,
   }
 
   def submit(): Action[AnyContent] = (identify andThen requireData).async { implicit request =>
-    given Request[AnyContent] = request
     for {
       vendorFilters <- pageAnswersService.saveFiltersFromAnswers(request.sessionId)
       vendors = softwareChoicesService.getVendorsWithIntent(vendorFilters)
+      thereAreVendorsExcludingTbc = softwareChoicesService.thereAreFullyReadyVendors(vendorFilters)
     } yield {
       val productId = request.product.map(_.productId).getOrElse(-1)
       val softwareType = request.product.map(_.softwareType)
       val foundVendor = vendors.find(v => v.vendor.productId == productId)
       val isQuarterlyReady = foundVendor.flatMap(_.quarterlyReady)
       val isEoyReady = foundVendor.flatMap(_.eoyReady)
-      (vendors.isEmpty, request.journey, softwareType, isQuarterlyReady, isEoyReady) match {
-        case (true, _, _, _, _) =>
+      (thereAreVendorsExcludingTbc, vendors.isEmpty, request.journey, softwareType, isQuarterlyReady, isEoyReady) match {
+        case (false, false, Some(Check), _, _, _) if isEnabled(NewNonMandatedIncomeSources) =>
+          Redirect(routes.ToBeConfirmedCheckController.show())
+        case (false, false, _, _, _, _) if isEnabled(NewNonMandatedIncomeSources) =>
+          Redirect(routes.ToBeConfirmedFindController.show())
+         case (_, true, _, _, _, _) =>
           Redirect(routes.ZeroSoftwareResultsController.show())
-        case (false, Some(Check), Some(Recognised), Some(true), Some(true)) =>
+        case (_, false, Some(Check), Some(Recognised), Some(true), Some(true)) =>
           Redirect(routes.FullyCompatibleController.show())
-        case (false, Some(Check), Some(Recognised), Some(true), Some(false)) =>
+        case (_, false, Some(Check), Some(Recognised), Some(true), Some(false)) =>
           Redirect(routes.PartiallyCompatibleController.show())
-        case (false, Some(Check), Some(Recognised), Some(true), None) =>
+        case (_, false, Some(Check), Some(Recognised), Some(true), None) =>
           Redirect(routes.QuarterlyOnlyController.show())
-        case (false, Some(Check), Some(Recognised), None, None) =>
+        case (_, false, Some(Check), Some(Recognised), None, None) =>
           Redirect(routes.NotCompatibleController.show())
         case _ =>
           Redirect(routes.SearchSoftwareController.show())

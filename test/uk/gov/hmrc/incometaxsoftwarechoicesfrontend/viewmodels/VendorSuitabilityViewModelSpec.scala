@@ -25,10 +25,9 @@ class VendorSuitabilityViewModelSpec extends PlaySpec {
 
   "VendorSuitabilityViewModel" should {
     "treat unconfirmed tax-return status as available for existing compatibility routing" in {
-      Seq(Available, ToBeConfirmed).foreach { status =>
-        VendorSuitabilityViewModel(softwareVendorModelBase, eoyStatus = Some(status)).eoyReady mustBe Some(true)
-      }
-      Seq(Intended, NotApplicable).foreach { status =>
+      VendorSuitabilityViewModel(softwareVendorModelBase, eoyStatus = Some(Available)).eoyReady mustBe Some(true)
+
+      Seq(Intended, ToBeConfirmed, NotApplicable).foreach { status =>
         VendorSuitabilityViewModel(softwareVendorModelBase, eoyStatus = Some(status)).eoyReady mustBe Some(false)
       }
     }

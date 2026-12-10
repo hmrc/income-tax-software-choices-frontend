@@ -1,0 +1,76 @@
+@*
+ * Copyright 2026 HM Revenue & Customs
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *@
+
+@import uk.gov.hmrc.govukfrontend.views.html.components._
+@import uk.gov.hmrc.govukfrontend.views.html.components.GovukButton
+@import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.views.html.templates.MainTemplate
+@import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.config.AppConfig
+
+@this(
+    mainTemplate: MainTemplate,
+    govukButton: GovukButton
+)(implicit appConfig: AppConfig)
+
+@(userTypeString: String, itemsToBeConfirmed: Seq[String], backLink: String, softwareResultsUrl: Call)(implicit request: Request[_], messages: Messages)
+
+@singleIncome = @{ messages(s"to-be-confirmed.${itemsToBeConfirmed.head}") }
+
+@p1 = @{
+    val end = if (itemsToBeConfirmed.size == 1) s" $singleIncome." else ":"
+    messages("to-be-confirmed-find.p1", end)
+}
+
+@p2 = @{
+    val middle = if (itemsToBeConfirmed.size == 1) singleIncome else messages("to-be-confirmed-find.p2.middle-multiple")
+    messages("to-be-confirmed-find.p2", middle)
+}
+
+@step2 = @{
+    val middle = if (itemsToBeConfirmed.size == 1) singleIncome else messages(s"to-be-confirmed-find.step2.middle-multiple.$userTypeString")
+    messages(s"to-be-confirmed-find.step2.$userTypeString", middle)
+}
+
+@mainTemplate(title = messages(s"to-be-confirmed-find.title.$userTypeString"), backLink = Some(backLink)) {
+
+    <h1 class="govuk-heading-l">@messages(s"to-be-confirmed-find.title.$userTypeString")</h1>
+
+    <p class="govuk-body">@p1</p>
+
+    @if(itemsToBeConfirmed.size > 1) {
+        <ul class="govuk-list govuk-list--bullet">
+            @for(item <- itemsToBeConfirmed) {
+                <li>@messages(s"to-be-confirmed.$item")</li>
+            }
+        </ul>
+    }
+
+    <p class="govuk-body">@p2</p>
+
+    <h2 class="govuk-heading-m">@messages("to-be-confirmed-find.sub-heading")</h2>
+
+    <ol class="govuk-list govuk-list--number">
+        <li>@messages(s"to-be-confirmed-find.step1.$userTypeString")</li>
+        <li>@step2</li>
+    </ol>
+
+    <p class="govuk-body">
+        @govukButton(Button(
+            content = Text(messages("base.continue")),
+            href = Some(softwareResultsUrl.url),
+            classes = "govuk-!-display-none-print"
+        ))
+    </p>
+}

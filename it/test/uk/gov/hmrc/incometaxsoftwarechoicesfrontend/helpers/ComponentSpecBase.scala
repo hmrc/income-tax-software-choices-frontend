@@ -85,9 +85,10 @@ trait ComponentSpecBase extends AnyWordSpec
     )
 
     def getNeedAdditionalSoftware(editMode: Boolean = false): WSResponse = {
-      val url = editMode match {
-        case true => "/need-additional-software?editMode=true"
-        case false => "/need-additional-software"
+      val url = if (editMode) {
+        "/need-additional-software?editMode=true"
+      } else {
+        "/need-additional-software"
       }
       get(url)
     }
@@ -126,23 +127,25 @@ trait ComponentSpecBase extends AnyWordSpec
     def submitAccountingPeriod(request: Option[Seq[String]], editMode: Boolean = false): WSResponse = {
       val body: Map[String, Seq[String]] = request match {
         case Some(keys) if keys.nonEmpty => Map(s"${AccountingPeriodForm.formKey}[]" -> keys)
-        case None => Map.empty
+        case _ => Map.empty
       }
       post(s"/accounting-period-check?editMode=$editMode")(body)
     }
 
     def getUserType(editMode: Boolean = false): WSResponse = {
-      editMode match {
-        case true => get("/about-you?editMode=true")
-        case false => get("/about-you")
+      if (editMode) {
+        get("/about-you?editMode=true")
+      } else {
+        get("/about-you")
       }
 
     }
 
     def submitUserType(request: Option[UserType], editMode: Boolean = false): WSResponse = {
-      val url = editMode match {
-        case true => "/about-you?editMode=true"
-        case false => "/about-you"
+      val url = if (editMode) {
+        "/about-you?editMode=true"
+      } else {
+        "/about-you"
       }
       post(url)(
         request.fold(Map.empty[String, Seq[String]])(
@@ -159,25 +162,30 @@ trait ComponentSpecBase extends AnyWordSpec
 
     def postCheckYourAnswers(): WSResponse = post("/check-answers")(Map.empty)
 
+    def getToBeConfirmedCheck: WSResponse = get("/cannot-confirm-software")
+
+    def getToBeConfirmedFind: WSResponse = get("/no-products-available")
+
     def getSoftwareResults: WSResponse = get("/software-results")
 
     def submitSoftwareSearch(search: FiltersFormModel): WSResponse = post("/software-results") {
       FiltersForm.form.fill(search).data.map { case (k, v) => (k, Seq(v)) }
     }
 
-    def getZeroSoftwareResults(): WSResponse = get("/no-software-matches")
+    def getZeroSoftwareResults: WSResponse = get("/no-software-matches")
 
     def postZeroSoftwareResults(): WSResponse = post("/no-software-matches")(Map.empty)
 
     def getNoListedSoftware(editMode: Boolean = false): WSResponse =  {
-      val url = editMode match {
-        case true => "/software-not-recognised?editMode=true"
-        case false => "/software-not-recognised"
+      val url = if (editMode) {
+        "/software-not-recognised?editMode=true"
+      } else {
+        "/software-not-recognised"
       }
       get(url)
     }
 
-    def getHowYouFindSoftware(): WSResponse = get("/how-to-find-software")
+    def getHowYouFindSoftware: WSResponse = get("/how-to-find-software")
 
     def postHowYouFindSoftware(pageAnswer: Option[JourneyType]): WSResponse = {
       post("/how-to-find-software")(
@@ -188,17 +196,19 @@ trait ComponentSpecBase extends AnyWordSpec
     }
 
     def getEnterSoftwareName(editMode: Boolean = false): WSResponse = {
-      val url = editMode match {
-        case true => "/check-software?editMode=true"
-        case false => "/check-software"
+      val url = if (editMode) {
+        "/check-software?editMode=true"
+      } else {
+        "/check-software"
       }
       get(url)
     }
 
     def postEnterSoftwareName(pageAnswer: Option[Int], editMode: Boolean = false): WSResponse = {
-      val url = editMode match {
-        case true => "/check-software?editMode=true"
-        case false => "/check-software"
+      val url = if (editMode) {
+        "/check-software?editMode=true"
+      } else {
+        "/check-software"
       }
       post(url)(
         pageAnswer.fold(Map.empty[String, Seq[String]])(
@@ -208,20 +218,21 @@ trait ComponentSpecBase extends AnyWordSpec
     }
 
     def clearEnterSoftwareName(editMode: Boolean = false): WSResponse = {
-      val url = editMode match {
-        case true => "/check-software/clear?editMode=true"
-        case false => "/check-software/clear"
+      val url = if (editMode) {
+        "/check-software/clear?editMode=true"
+      } else {
+        "/check-software/clear"
       }
       get(url)
     }
 
-    def getFullyCompatible(): WSResponse = get("/fully-compatible")
+    def getFullyCompatible: WSResponse = get("/fully-compatible")
 
-    def getPartiallyCompatible(): WSResponse = get("/partly-compatible")
+    def getPartiallyCompatible: WSResponse = get("/partly-compatible")
 
-    def getQuarterlyOnly(): WSResponse = get("/quarterly-updates-only")
+    def getQuarterlyOnly: WSResponse = get("/quarterly-updates-only")
 
-    def getNotCompatible(): WSResponse = get("/not-compatible")
+    def getNotCompatible: WSResponse = get("/not-compatible")
 
     def healthcheck(): WSResponse =
       wsClient

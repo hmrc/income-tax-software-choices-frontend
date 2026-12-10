@@ -47,7 +47,7 @@ class QuarterlyOnlyControllerISpec
 
       setupAnswers(SessionId, Some(userAnswers))
 
-      val res = SoftwareChoicesFrontend.getQuarterlyOnly()
+      val res = SoftwareChoicesFrontend.getQuarterlyOnly
 
       res should have(
         httpStatus(OK),
@@ -61,7 +61,7 @@ class QuarterlyOnlyControllerISpec
 
       setupAnswers(SessionId, Some(userAnswers))
 
-      val res = SoftwareChoicesFrontend.getQuarterlyOnly()
+      val res = SoftwareChoicesFrontend.getQuarterlyOnly
 
       res should have(
         httpStatus(INTERNAL_SERVER_ERROR)

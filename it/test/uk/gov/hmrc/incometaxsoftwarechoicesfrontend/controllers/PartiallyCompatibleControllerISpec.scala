@@ -47,7 +47,7 @@ class PartiallyCompatibleControllerISpec
 
       setupAnswers(SessionId, Some(userAnswers))
 
-      val res = SoftwareChoicesFrontend.getPartiallyCompatible()
+      val res = SoftwareChoicesFrontend.getPartiallyCompatible
 
       res should have(
         httpStatus(OK),
@@ -61,7 +61,7 @@ class PartiallyCompatibleControllerISpec
 
       setupAnswers(SessionId, Some(userAnswers))
 
-      val res = SoftwareChoicesFrontend.getPartiallyCompatible()
+      val res = SoftwareChoicesFrontend.getPartiallyCompatible
 
       res should have(
         httpStatus(INTERNAL_SERVER_ERROR)

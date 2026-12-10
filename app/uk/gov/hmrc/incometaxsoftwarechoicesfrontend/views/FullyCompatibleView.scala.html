@@ -16,7 +16,6 @@
 
 @import uk.gov.hmrc.govukfrontend.views.html.components._
 @import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.views.html.templates.MainTemplate
-@import uk.gov.hmrc.hmrcfrontend.views.viewmodels.newtablinkhelper.NewTabLinkHelper
 @import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.config.AppConfig
 @import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.views.html.templates.GettingStartedTemplate
 @import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.UserType
@@ -24,7 +23,6 @@
 @this(
         mainTemplate: MainTemplate,
         govukPanel : GovukPanel,
-        hmrcNewTabLinkHelper: HmrcNewTabLinkHelper,
         gettingStartedTemplate: GettingStartedTemplate
 )(implicit appConfig: AppConfig)
 
@@ -42,11 +40,4 @@
 
     @gettingStartedTemplate(userType)
 
-    <p class="govuk-body">
-        @hmrcNewTabLinkHelper(NewTabLinkHelper(
-            text = messages("exit-survey.link"),
-            href = Some(appConfig.feedbackUrl),
-            classList = Some("govuk-!-display-none-print")
-        ))
-    </p>
 }
