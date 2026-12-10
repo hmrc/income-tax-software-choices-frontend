@@ -19,6 +19,8 @@ package uk.gov.hmrc.incometaxsoftwarechoicesfrontend.controllers
 import org.scalatest.BeforeAndAfterEach
 import play.api.http.Status.{BAD_REQUEST, OK, SEE_OTHER}
 import play.api.test.Helpers.{await, defaultAwaitTimeout}
+import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.config.featureswitch.FeatureSwitch.NewNonMandatedIncomeSources
+import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.config.featureswitch.FeatureSwitching
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.forms.AdditionalIncomeForm
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.helpers.IntegrationTestConstants.SessionId
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.helpers.{ComponentSpecBase, DatabaseHelper}
@@ -29,7 +31,7 @@ import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.VendorFilter.*
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.pages.{AdditionalIncomeSourcesPage, EnterSoftwareNamePage, UserTypePage}
 import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.views.PageContentBase
 
-class AdditionalIncomeSourcesControllerISpec extends ComponentSpecBase with BeforeAndAfterEach with DatabaseHelper {
+class AdditionalIncomeSourcesControllerISpec extends ComponentSpecBase with BeforeAndAfterEach with DatabaseHelper with FeatureSwitching {
 
   private val RecognisedSoftwareProduct = SoftwareProduct(0, "Bright", Recognised)
 
@@ -44,9 +46,11 @@ class AdditionalIncomeSourcesControllerISpec extends ComponentSpecBase with Befo
         )
       }
     }
+
     "display the page" when {
       "the additional income has not been answered previously" in {
         setupAnswers(SessionId, None)
+
         val res = SoftwareChoicesFrontend.getAdditionalIncome
 
         res should have(
@@ -64,12 +68,15 @@ class AdditionalIncomeSourcesControllerISpec extends ComponentSpecBase with Befo
           checkboxSelected("additionalIncome-11", None)
         )
       }
+
       "the additional income has been answered previously with additional income selections by an individual" in {
         val userAnswers = UserAnswers()
           .set(EnterSoftwareNamePage, RecognisedSoftwareProduct).get
           .set(AdditionalIncomeSourcesPage, additionalIncomeFilters).get
           .set(UserTypePage, SoleTraderOrLandlord).get
+
         setupAnswers(SessionId, Some(userAnswers))
+
         val res = SoftwareChoicesFrontend.getAdditionalIncome
 
         res should have(
@@ -83,16 +90,21 @@ class AdditionalIncomeSourcesControllerISpec extends ComponentSpecBase with Befo
           checkboxSelected("additionalIncome-6", Some(PartnerIncome.key)),
           checkboxSelected("additionalIncome-7", Some(ForeignDividends.key)),
           checkboxSelected("additionalIncome-8", Some(ForeignInterest.key)),
-          checkboxSelected("additionalIncome-10", None)
+          checkboxSelected("additionalIncome-9", Some(TrustsOrEstates.key)),
+          checkboxSelected("additionalIncome-11", None)
         )
+
         res.body.contains(RecognisedSoftwareProduct.name) shouldBe true
       }
+
       "the additional income has been answered previously with none selected by an agent" in {
         val userAnswers = UserAnswers()
           .set(EnterSoftwareNamePage, RecognisedSoftwareProduct).get
           .set(AdditionalIncomeSourcesPage, Seq.empty).get
           .set(UserTypePage, UserType.Agent).get
+
         setupAnswers(SessionId, Some(userAnswers))
+
         val res = SoftwareChoicesFrontend.getAdditionalIncome
 
         res should have(
@@ -106,8 +118,10 @@ class AdditionalIncomeSourcesControllerISpec extends ComponentSpecBase with Befo
           checkboxSelected("additionalIncome-6", None),
           checkboxSelected("additionalIncome-7", None),
           checkboxSelected("additionalIncome-8", None),
-          checkboxSelected("additionalIncome-10", Some("none"))
+          checkboxSelected("additionalIncome-9", None),
+          checkboxSelected("additionalIncome-11", Some("none"))
         )
+
         res.body.contains(RecognisedSoftwareProduct.name) shouldBe true
       }
     }
@@ -124,6 +138,7 @@ class AdditionalIncomeSourcesControllerISpec extends ComponentSpecBase with Befo
         )
       }
     }
+
     "not in edit mode" should {
       "save answers and redirect to the other items page" when {
         "they submit a single additional income" in {
@@ -138,6 +153,20 @@ class AdditionalIncomeSourcesControllerISpec extends ComponentSpecBase with Befo
 
           getPageData(SessionId, AdditionalIncomeSourcesPage) shouldBe Some(Seq(UkInterest))
         }
+
+        "they submit Trusts or Estates" in {
+          setupAnswers(SessionId, None)
+
+          val res = SoftwareChoicesFrontend.submitAdditionalIncome(Some(Seq(TrustsOrEstates)))
+
+          res should have(
+            httpStatus(SEE_OTHER),
+            redirectURI(routes.OtherItemsController.show().url)
+          )
+
+          getPageData(SessionId, AdditionalIncomeSourcesPage) shouldBe Some(Seq(TrustsOrEstates))
+        }
+
         "they submit multiple additional income" in {
           setupAnswers(SessionId, None)
 
@@ -150,6 +179,7 @@ class AdditionalIncomeSourcesControllerISpec extends ComponentSpecBase with Befo
 
           getPageData(SessionId, AdditionalIncomeSourcesPage) shouldBe Some(additionalIncomeFilters)
         }
+
         "they submit none for their additional income" in {
           setupAnswers(SessionId, None)
 
@@ -164,6 +194,7 @@ class AdditionalIncomeSourcesControllerISpec extends ComponentSpecBase with Befo
         }
       }
     }
+
     "in edit mode" should {
       "save answers and redirect to the check your answers page" when {
         "they submit a single additional income" in {
@@ -178,6 +209,20 @@ class AdditionalIncomeSourcesControllerISpec extends ComponentSpecBase with Befo
 
           getPageData(SessionId, AdditionalIncomeSourcesPage) shouldBe Some(Seq(UkInterest))
         }
+
+        "they submit Trusts or Estates" in {
+          setPageData(SessionId, AdditionalIncomeSourcesPage, Seq.empty)
+
+          val res = SoftwareChoicesFrontend.submitAdditionalIncome(Some(Seq(TrustsOrEstates)), editMode = true)
+
+          res should have(
+            httpStatus(SEE_OTHER),
+            redirectURI(routes.CheckYourAnswersController.show().url)
+          )
+
+          getPageData(SessionId, AdditionalIncomeSourcesPage) shouldBe Some(Seq(TrustsOrEstates))
+        }
+
         "they submit multiple additional income" in {
           setPageData(SessionId, AdditionalIncomeSourcesPage, additionalIncomeFilters)
 
@@ -190,6 +235,7 @@ class AdditionalIncomeSourcesControllerISpec extends ComponentSpecBase with Befo
 
           getPageData(SessionId, AdditionalIncomeSourcesPage) shouldBe Some(additionalIncomeFilters)
         }
+
         "they submit none for their additional income" in {
           setPageData(SessionId, AdditionalIncomeSourcesPage, additionalIncomeFilters)
 
@@ -204,6 +250,7 @@ class AdditionalIncomeSourcesControllerISpec extends ComponentSpecBase with Befo
         }
       }
     }
+
     "the user has no checkboxes selected" should {
       "return a bad request" in {
         setupAnswers(SessionId, None)
@@ -218,11 +265,14 @@ class AdditionalIncomeSourcesControllerISpec extends ComponentSpecBase with Befo
         getPageData(SessionId, AdditionalIncomeSourcesPage) shouldBe None
       }
     }
+
     "the user has additional income and the none checkbox selected" should {
       "return a bad request" in {
         setupAnswers(SessionId, None)
 
-        val res = SoftwareChoicesFrontend.submitAdditionalIncome(Some(additionalIncomeFilters.map(_.key) :+ AdditionalIncomeForm.noneKey))
+        val res = SoftwareChoicesFrontend.submitAdditionalIncome(
+          Some(additionalIncomeFilters.map(_.key) :+ AdditionalIncomeForm.noneKey)
+        )
 
         res should have(
           httpStatus(BAD_REQUEST),
@@ -238,6 +288,7 @@ class AdditionalIncomeSourcesControllerISpec extends ComponentSpecBase with Befo
     "return to business income page when not in edit mode" in {
       additionalIncomeController.backUrl(editMode = false) shouldBe routes.BusinessIncomeController.show().url
     }
+
     "return to check your answers when in edit mode" in {
       additionalIncomeController.backUrl(editMode = true) shouldBe routes.CheckYourAnswersController.show().url
     }
@@ -245,11 +296,12 @@ class AdditionalIncomeSourcesControllerISpec extends ComponentSpecBase with Befo
 
   override def beforeEach(): Unit = {
     super.beforeEach()
-
+    enable(NewNonMandatedIncomeSources)
     await(userFiltersRepository.collection.drop().toFuture())
   }
 
-  lazy val additionalIncomeController: AdditionalIncomeSourcesController = app.injector.instanceOf[AdditionalIncomeSourcesController]
+  lazy val additionalIncomeController: AdditionalIncomeSourcesController =
+    app.injector.instanceOf[AdditionalIncomeSourcesController]
 
   lazy val additionalIncomeFilters: Seq[VendorFilter] = Seq(
     UkInterest,
@@ -260,7 +312,7 @@ class AdditionalIncomeSourcesControllerISpec extends ComponentSpecBase with Befo
     PrivatePensionIncome,
     PartnerIncome,
     ForeignDividends,
-    ForeignInterest
+    ForeignInterest,
+    TrustsOrEstates
   )
-
 }

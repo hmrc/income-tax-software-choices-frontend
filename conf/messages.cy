@@ -99,6 +99,8 @@ other-items.student-loans = Benthyciad myfyriwr
 other-items.marriage-allowance = Lwfans Priodasol
 other-items.voluntary-class-2-national-insurance = Yswiriant Gwladol Dosbarth 2 Gwirfoddol
 other-items.high-income-child-benefit-charge = Tâl Treth Budd-dal Plant Incwm Uchel
+other-items.averaging-relief = Rhyddhad cyfartalu
+other-items.residence-and-remittance = Preswylfa a chyfundrefn incwm ac enillion tramor (FIG)
 other-items.none-of-these = Dim un o’r rhain
 
 other-items.error.non-empty.individual = Dewiswch eitemau y mae angen i chi eu cyflwyno gyda’ch Ffurflen Dreth neu dewiswch ‘dim o’r rhain’
@@ -314,6 +316,7 @@ additional-income-source.private-pension-income                     = Incwm o be
 additional-income-source.partner-income                             = Incwm partner o bartneriaeth
 additional-income-source.foreign-dividends                          = Difidendau tramor
 additional-income-source.foreign-interest                           = Llog tramor
+additional-income-source.trusts-or-estates-income                   = Incwm o ystadau neu ymddiriedolaethau
 additional-income-source.none                                       = Dim un o’r rhain
 additional-income-source.error-non-empty.individual                 = Dewiswch yr incwm y mae angen i chi ei gyflwyno yn eich Ffurflen Dreth neu dewiswch ‘dim un o’r rhain’
 additional-income-source.error-non-empty.agent                      = Dewiswch yr incwm y mae angen i’ch cleient ei gyflwyno yn ei Ffurflen Dreth neu dewiswch ‘dim un o’r rhain’

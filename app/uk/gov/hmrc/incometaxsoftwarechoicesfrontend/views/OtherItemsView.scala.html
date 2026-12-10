@@ -23,13 +23,16 @@
 @import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.models.VendorFilter._
 @import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.views.html.templates.MainTemplate
 @import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.views.html.helpers._
+@import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.config.featureswitch.FeatureSwitch.NewNonMandatedIncomeSources
+@import uk.gov.hmrc.incometaxsoftwarechoicesfrontend.config.featureswitch.FeatureSwitching
 
 @this(
         mainTemplate: MainTemplate,
         govukCheckboxes: GovukCheckboxes,
         govukButton: GovukButton,
         captionHelper: CaptionHelper,
-        form: FormWithCSRF
+        form: FormWithCSRF,
+        featureSwitching: FeatureSwitching
 )(implicit appConfig: AppConfig)
 
 @(otherItemsForm: Form[Seq[VendorFilter]], postAction: Call, backLink: String, softwareName: Option[String], userTypeString: String)(implicit request: Request[_], messages: Messages)
@@ -87,8 +90,24 @@
                 CheckboxItem(
                     content = Text(messages("other-items.high-income-child-benefit-charge")),
                     value = HighIncomeChildBenefitCharge.key
-                ),
-               CheckboxItem(
+                )
+                ) ++
+                    (if (featureSwitching.isEnabled(NewNonMandatedIncomeSources)) {
+                        Seq(
+                            CheckboxItem(
+                                content = Text(messages("other-items.averaging-relief")),
+                                value = AveragingRelief.key
+                            ),
+                            CheckboxItem(
+                                content = Text(messages("other-items.residence-and-remittance")),
+                                value = ResidenceAndFIGRegime.key
+                            )
+                        )
+                    } else {
+                Seq.empty
+                }) ++
+                Seq(
+                CheckboxItem(
                   divider = Some(messages("base.or"))
                ),
                CheckboxItem(
