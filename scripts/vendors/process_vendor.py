@@ -294,6 +294,8 @@ def remove_filters_with_tbc_status(all_vendors):
                 if old_tbc_filter not in vendors_with_tbc_statuses_removed:
                     vendors_with_tbc_statuses_removed[old_tbc_filter] = []
                 if v["name"] not in new_vendors_to_exclude_from_status_removal_report:
+                    if old_tbc_filter not in vendors_with_tbc_statuses_removed:
+                        vendors_with_tbc_statuses_removed[old_tbc_filter] = []
                     vendors_with_tbc_statuses_removed[old_tbc_filter].append(v["name"])
 
 websites_to_check = []
