@@ -97,10 +97,10 @@ The script will automatically:
 The script should have deleted all of the `.xlsx` files in `scripts/vendors/vendor_data/`. If some remain, this suggests a problem with the script or the data.
 
 ### Step 6 — Check the terminal output
-Check the terminal output to ensure that the script completed successfully and changes to vendors were as expected
+Check the terminal output to ensure that the script completed successfully and changes to vendors were as expected.
 
 ### Step 7 — Update the `TBC_FILTERS` list variable
-***If your terminal output includes a summary of changes to be made to the `TBC_FILTERS` list variable,*** these changes need to be made on line 20 of `process_vendor.py`
+***If your terminal output includes a summary of changes to be made to the `TBC_FILTERS` list variable,*** these changes need to be made on line 20 of `process_vendor.py`.
 
 ### Step 8 — Check the updated vendor websites
 ***If your terminal output includes a summary of updated vendors websites that need to be checked,*** click the links in the terminal output to ensure that the websites exist and are valid.
@@ -112,7 +112,7 @@ deactivate
 ### Step 10 — Create a pull request and share it with the development team
 Push your changes
 ```terminaloutput
-git commit -m "{Title of Jira ticket}"
+git commit -m "<title of Jira ticket>"
 
 git pull
 ```
