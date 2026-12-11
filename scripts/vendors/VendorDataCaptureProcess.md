@@ -16,32 +16,43 @@ Note: If a new vendor product is to be added, the script automatically assigns a
 
 ## Development team process
 
-Pre-requisites:
+### Pre-requisites - For the first time running the script
+#### Install Python 3 (Minimum version 3.10)
 
-1 — Install Python 3 (Minimum version 3.10)
+_Check if already installed by running the below command in Terminal:_
 
-Check if already installed by running the below command in Terminal:
-
-`python3 --version`
-
-If not installed, install via Homebrew:
-
-`brew install python3`
-
-2 — Create and Activate the Virtual Environment
 ```terminaloutput
-# Creates the environment
+python3 --version
+```
+
+_If not installed, install via Homebrew:_
+
+```terminaloutput
+brew install python3
+```
+
+#### Create and activate the virtual environment
+
+_Create the environment:_
+```terminaloutput
 python3 -m venv .venv            
 ```
+
+_Activate the environment:_
 ```terminaloutput
-# Activate the environment
 source .venv/bin/activate 
 ```
 
-3 — Install the Python Dependencies
+#### Install the Python dependencies
 ```terminaloutput
 python -m pip install --upgrade pip
 pip install -r scripts/vendors/requirements.txt
+```
+
+### Step 0 — Activate the virtual environment
+If this is not the first running the script (and the pre-requisites above were completed on a previous occasion), the virtual environment must now be activated:
+```terminaloutput
+source .venv/bin/activate
 ```
 
 ### Step 1 — Create a branch based on the task number
@@ -53,12 +64,12 @@ git pull
 git checkout -b <branch name>  # replace with your actual task number
 ```
 
-###  Step 2 — Copy the vendor .xlsx file(s) into the vendors folder
+###  Step 2 — Copy the vendor `.xlsx` file(s) into the vendors folder
 
 Copy the completed spreadsheets received from the vendor management team into `scripts/vendors/vendor_data/`. The script deletes all successfully processed `.xlsx` files from your local folder after a run, to prevent issues occurring in any future runs of the script. Skipped or errored files are kept for analysis.
 
 ### Step 3 — Check for updates to vendor names
-If part of an update to a vendor's product includes the product being renamed (this should be summarised on the Jira ticket), this needs to be updated manually ***before*** running the script in both `software-vendors.json` & `VendorDetails.md`.
+If part of any updates to software products include products being renamed (this should be summarised on the Jira ticket), these need to be updated manually **before** running the script in **both `software-vendors.json` and `VendorDetails.md`**.
 
 ### Step 4 — Run the vendor processor script
 
@@ -82,21 +93,23 @@ The script will automatically:
 - Delete all `.xlsx` files in `scripts/vendors/vendor_data/` relating to updated or inserted records
 - Update `scripts/vendors/VendorDetails.md` with product details page of any newly added vendors
 
-The Virtual Environment can now be deactivated with the below command. It can be reactivated by running the activation command in the Prerequisites (Step 2)
+### Step 5 — Ensure that no `.xlsx` files remain
+The script should have deleted all of the `.xlsx` files in `scripts/vendors/vendor_data/`. If some remain, this suggests a problem with the script or the data.
 
+### Step 6 — Check the terminal output
+Check the terminal output to ensure that the script completed successfully and changes to vendors were as expected
+
+### Step 7 — Update the `TBC_FILTERS` list variable
+***If your terminal output includes a summary of changes to be made to the `TBC_FILTERS` list variable,*** these changes need to be made on line 20 of `process_vendor.py`
+
+### Step 8 — Check the updated vendor websites
+***If your terminal output includes a summary of updated vendors websites that need to be checked,*** click the links in the terminal output to ensure that the websites exist and are valid.
+
+### Step 9 — Deactivate the virtual environment
 ```terminaloutput
 deactivate
 ```
-### Step 5 — Check the terminal output
-Check the terminal output to ensure that the script completed successfully and changes to vendors were as expected
-
-### Step 6 — Update `TBC_FILTERS` list variable
-***If your terminal output includes a summary of changes to be made to the `TBC_FILTERS` list variable,*** these changes need to be made on line 20 of `process_vendor.py`
-
-### Step 7 — Check updated vendor websites
-***If your terminal output includes a summary of updated vendors websites that need to be checked,*** click the links in the terminal output to ensure that the websites exist and are valid.
-
-### Step 8 — Create a pull request and share it with the development team
+### Step 10 — Create a pull request and share it with the development team
 Push your changes
 ```terminaloutput
 git commit -m "{Title of Jira ticket}"
