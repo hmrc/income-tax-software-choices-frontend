@@ -13,10 +13,10 @@ This file is for the vendor management team to quickly reference the product det
 
 """
 
-# Below is the list of filters that are considered "TBC" (to be confirmed) for all users, correct as of December 2026.
+# Below is the list of filters that are considered "TBC" (to be confirmed) for all users.
 # When there is a message to update the TBC_FILTERS, this is the variable to update. If new filters are proposed by the business as TBC, they can be added also.
 # Failure to remove filters will not break the script, but will make it less clear for future colleagues, and make the script take slightly longer than necessary to run.
-# When updating, update the date on line 16 also.
+# Correct as of December 2026.
 TBC_FILTERS = ["trusts-or-estates", "averaging-relief", "residence-and-fig-regime"]
 
 def ordered_vendor(vendor, product_id):
@@ -356,16 +356,10 @@ tbc_status_removals_to_report = correct_tbc_removal_report_input(vendors_with_tb
 
 for tbc_filter, software_names in tbc_status_removals_to_report.items():
     if software_names:
-        print(f"As other vendors have now reported coverage for {tbc_filter} in their software, the following vendors updates have been made to the vendor data:")
-        for name in software_names:
-            print(f"  {name} has had {tbc_filter} with TBC status removed from its vendor data")
+        vendors_with_removed_tbc = set(tbc_status_removals_to_report[tbc_filter])
+        print(f"As other vendors have now reported coverage for {tbc_filter} in their software, the following {len(vendors_with_removed_tbc)} vendors have had their vendor data updated:")
+        print(vendors_with_removed_tbc)
         print("=" * 60)
-
-if len(websites_to_check) > 0:
-    print("Check these sites exist")
-    for website in websites_to_check:
-        print(website)
-    print("=" * 60)
 
 if len(updates_for_tbc_filter_variable) > 0:
     print("Updates needed for the TBC_FILTERS variable:")
@@ -375,4 +369,10 @@ if len(updates_for_tbc_filter_variable) > 0:
 
     for filter in list(dict.fromkeys(row[1] for row in updates_for_tbc_filter_variable)):
         print(f"Remove {filter} from the TBC_FILTERS list variable on line 20 of scripts/vendors/process_vendor.py")
+    print("=" * 60)
+
+if len(websites_to_check) > 0:
+    print("Check these sites exist")
+    for website in websites_to_check:
+        print(website)
     print("=" * 60)
