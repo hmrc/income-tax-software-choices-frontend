@@ -187,7 +187,7 @@ This file is for the vendor management team to quickly reference the product det
 | [StrideBooks](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3291)                                   |
 | [suiteSheets](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3503)                                   |
 | [SumUp Accounting](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3390)                              |
-| [Tax Mouse](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3384)                          |
+| [Tax Mouse](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3384)                                     |
 | [TaxBridge UK MTD by Amelia GB](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3464)                 |
 | [TaxDash](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3363)                                       |
 | [TaxEase UK](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3737)                                    |
