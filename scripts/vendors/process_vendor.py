@@ -18,6 +18,7 @@ This file is for the vendor management team to quickly reference the product det
 # Failure to remove filters will not break the script, but will make it less clear for future colleagues, and make the script take slightly longer than necessary to run.
 # Correct as of December 2026.
 TBC_FILTERS = ["trusts-or-estates", "averaging-relief", "residence-and-fig-regime"]
+TBC_STATUS = "TBC"
 #TODO: When we clean up after the TBC work is done, we need to remove "averaging-adjustment", "foster-carer", "trust-income", (the whole of the current line 32) from the FILTERS_MASTER_ORDER list below.
 FILTERS_MASTER_ORDER = [
     "free-version", "sole-trader", "uk-property", "overseas-property",
@@ -199,7 +200,7 @@ def process_file(excel_path, data):
         print("=" * 60)
         return data, "errored"
 
-    process_for_tbc_filters(vendor, vendors)
+    update_tbc_filters(vendor)
 
     # Trim spaces
     trimmed = trim_and_report(vendor)
@@ -268,35 +269,32 @@ def website_reachable(website, website_name, timeout=5):
         websites_to_check.append(f"{website_name}: {website}")
 
 updates_for_tbc_filter_variable = []
-vendors_with_tbc_statuses_removed = {}
-status_removals_not_to_report = {}
+formerly_tbc_filters_added_to_vendors = {}
+new_vendors_to_exclude_from_status_removal_report = set()
 
-def process_for_tbc_filters(vendor, all_vendors):
-    tbc_status = "TBC"
+def update_tbc_filters(vendor):
     if "filters" in vendor and isinstance(vendor["filters"], dict):
         for tbc_filter in TBC_FILTERS:
-            if tbc_filter in vendor["filters"] and vendor["filters"][tbc_filter] != tbc_status:
-                for v in all_vendors:
-                    # Vendors with the same name (i.e. the old version of the same vendor) are not updated as they will be overwritten later AND so that the diff printed later is more accurate
-                    if tbc_filter in v["filters"] and v["filters"][tbc_filter] == tbc_status and v["name"] != vendor["name"]:
-                        del v["filters"][tbc_filter]
-                        if tbc_filter not in vendors_with_tbc_statuses_removed:
-                            vendors_with_tbc_statuses_removed[tbc_filter] = []
-                        vendors_with_tbc_statuses_removed[tbc_filter].append(v["name"])
+            if tbc_filter in vendor["filters"] and vendor["filters"][tbc_filter] != TBC_STATUS:
                 updates_for_tbc_filter_variable.append([vendor["name"], tbc_filter])
-                if tbc_filter not in status_removals_not_to_report:
-                    status_removals_not_to_report[tbc_filter] = []
-                status_removals_not_to_report[tbc_filter].append(vendor["name"])
+                if tbc_filter not in formerly_tbc_filters_added_to_vendors:
+                    formerly_tbc_filters_added_to_vendors[tbc_filter] = []
+                formerly_tbc_filters_added_to_vendors[tbc_filter].append(vendor["name"])
             elif "tax-return" in vendor["filters"]:
-                vendor["filters"][tbc_filter] = tbc_status
+                vendor["filters"][tbc_filter] = TBC_STATUS
+                new_vendors_to_exclude_from_status_removal_report.add(vendor["name"])
     vendor["filters"] = {key: vendor["filters"][key] for key in FILTERS_MASTER_ORDER if key in vendor["filters"] }
 
-def correct_tbc_removal_report_input(input, exclusions):
-    for input_filter in input:
-        for software_name in input[input_filter]:
-            if exclusions[input_filter] and software_name in exclusions[input_filter]:
-                input[input_filter].remove(software_name)
-    return input
+vendors_with_tbc_statuses_removed = {}
+def remove_filters_with_tbc_status(all_vendors):
+    for old_tbc_filter in formerly_tbc_filters_added_to_vendors.keys():
+        for v in all_vendors:
+            if old_tbc_filter in v["filters"] and v["filters"][old_tbc_filter] == TBC_STATUS:
+                del v["filters"][old_tbc_filter]
+                if old_tbc_filter not in vendors_with_tbc_statuses_removed:
+                    vendors_with_tbc_statuses_removed[old_tbc_filter] = []
+                if v["name"] not in new_vendors_to_exclude_from_status_removal_report:
+                    vendors_with_tbc_statuses_removed[old_tbc_filter].append(v["name"])
 
 websites_to_check = []
 total_inserted = 0
@@ -350,6 +348,8 @@ for excel_path in excel_files:
     data, action = process_file(excel_path, data)
     update_totals(action)
 
+remove_filters_with_tbc_status(data["vendors"])
+
 if any_save:
     lines = ["    " + json.dumps(v, ensure_ascii=False, separators=(",", ": ")) for v in data["vendors"]]
     with open(VENDORS_JSON, "w", encoding="utf-8") as f:
@@ -371,13 +371,11 @@ print("Files relating to any inserted or updated vendor records have been delete
 print("Any files that were skipped or that caused errors have been maintained for analysis.")
 print("=" * 60)
 
-tbc_status_removals_to_report = correct_tbc_removal_report_input(vendors_with_tbc_statuses_removed, status_removals_not_to_report)
-
-for tbc_filter, software_names in tbc_status_removals_to_report.items():
+for tbc_filter, software_names in vendors_with_tbc_statuses_removed.items():
     if software_names:
-        vendors_with_removed_tbc = set(tbc_status_removals_to_report[tbc_filter])
-        print(f"As other vendors have now reported coverage for {tbc_filter} in their software, the following {len(vendors_with_removed_tbc)} vendors have had their vendor data updated:")
-        print(vendors_with_removed_tbc)
+        vendors_for_filter = set(vendors_with_tbc_statuses_removed[tbc_filter])
+        print(f"As other vendors have now reported coverage for {tbc_filter} in their software, the following {len(vendors_for_filter)} vendors have had their vendor data updated:")
+        print(vendors_for_filter)
         print("=" * 60)
 
 if len(updates_for_tbc_filter_variable) > 0:
