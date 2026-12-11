@@ -82,6 +82,7 @@ This file is for the vendor management team to quickly reference the product det
 | [Farmplan Business Manager](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3393)                     |
 | [Filed Quarterly](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3515)                               |
 | [FileThat!](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3560)                                     |
+| [filr](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3770)                                          |
 | [Finaap MTD Income Tax](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3423)                         |
 | [Finantr](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3677)                                       |
 | [Five Eyes Financial Intelligence](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3626)              |
@@ -187,12 +188,12 @@ This file is for the vendor management team to quickly reference the product det
 | [suiteSheets](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3503)                                   |
 | [SumUp Accounting](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3390)                              |
 | [Tax Mouse](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3384)                                     |
-| [TaxBridge by Filr](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3662)                             |
 | [TaxBridge UK MTD by Amelia GB](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3464)                 |
 | [TaxDash](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3363)                                       |
 | [TaxEase UK](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3737)                                    |
 | [Taxfix](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3740)                                        |
 | [TaxHeaven](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3276)                                     |
+| [Taxmo](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3767)                                         |
 | [TaxNav](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3180)                                        |
 | [Taxpad](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3650)                                        |
 | [TaxPig](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3689)                                        |
