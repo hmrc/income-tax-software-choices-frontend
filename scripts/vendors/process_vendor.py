@@ -18,6 +18,24 @@ This file is for the vendor management team to quickly reference the product det
 # Failure to remove filters will not break the script, but will make it less clear for future colleagues, and make the script take slightly longer than necessary to run.
 # Correct as of December 2026.
 TBC_FILTERS = ["trusts-or-estates", "averaging-relief", "residence-and-fig-regime"]
+#TODO: When we clean up after the TBC work is done, we need to remove "averaging-adjustment", "foster-carer", "trust-income", (the whole of the current line 32) from the FILTERS_MASTER_ORDER list below.
+FILTERS_MASTER_ORDER = [
+    "free-version", "sole-trader", "uk-property", "overseas-property",
+    "record-keeping", "bridging", "vat", "quarterly-updates", "tax-return",
+    "standard-update-periods", "calendar-update-periods",
+    "construction-industry-scheme", "employment", "foreign-interest",
+    "foreign-dividends", "uk-dividends", "uk-interest",
+    "state-pension-income", "private-pension-income", "capital-gains-tax",
+    "charitable-giving", "student-loans",
+    "voluntary-class-2-national-insurance", "high-income-child-benefit-charge",
+    "payments-into-a-private-pension", "marriage-allowance", "partner-income",
+    "averaging-adjustment", "foster-carer", "trust-income",
+    "trusts-or-estates", "averaging-relief", "residence-and-fig-regime",
+    "visual", "hearing", "motor", "cognitive", "hmrc-assist",
+    "individual", "agent", "web-browser", "desktop-based",
+    "microsoft-windows", "mac-os", "linux", "android", "apple-ios",
+    "english", "welsh"
+]
 
 def ordered_vendor(vendor, product_id):
     result = {"productId": product_id}
@@ -271,6 +289,7 @@ def process_for_tbc_filters(vendor, all_vendors):
                 status_removals_not_to_report[tbc_filter].append(vendor["name"])
             elif "tax-return" in vendor["filters"]:
                 vendor["filters"][tbc_filter] = tbc_status
+    vendor["filters"] = {key: vendor["filters"][key] for key in FILTERS_MASTER_ORDER if key in vendor["filters"] }
 
 def correct_tbc_removal_report_input(input, exclusions):
     for input_filter in input:
