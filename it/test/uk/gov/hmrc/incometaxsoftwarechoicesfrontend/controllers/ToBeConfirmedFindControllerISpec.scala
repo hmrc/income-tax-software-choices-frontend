@@ -141,7 +141,7 @@ class ToBeConfirmedFindControllerISpec extends ComponentSpecBase with BeforeAndA
       "There is currently no Making Tax Digital for Income Tax software that can report:"
 
     val paragraphTwoMultiple =
-      "More software that reports these will become available on this tool in future."
+      "More software that can report these will become available on this tool in future."
 
     def secondStepSingle(userType: String, income: String): String =
       if (userType == "agent") {

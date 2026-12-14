@@ -390,6 +390,7 @@ unsuitable-software.para2 = You can also search for other software packages that
 
 # Getting Started template
 getting-started.heading = Getting started with this software
+getting-started.heading.nmit = Get started with this software
 getting-started.product-website.text = Learn more about this software on the {0} website
 getting-started.p1 = The following will need to be completed, if not already done so:
 getting-started.p1.nmit = If you have not already done so, you must:
@@ -407,7 +408,8 @@ to-be-confirmed.residence-and-fig-regime = residence and foreign income and gain
 
 to-be-confirmed-check.title = We cannot confirm {0} will report {1}
 to-be-confirmed-check.title.end-multiple = all the required income
-to-be-confirmed-check.p1 = This software currently supports most of your income, but it cannot report{0}
+to-be-confirmed-check.p1.single = This software currently supports most of your income, but it cannot report {0}.
+to-be-confirmed-check.p1.multiple = This software currently supports most of your income, but it cannot report:
 to-be-confirmed-check.p2.single = No other Making Tax Digital for Income Tax software can report {0} yet.
 to-be-confirmed-check.p2.multiple = No other Making Tax Digital for Income Tax software can report these income types or items yet.
 to-be-confirmed-check.sub-heading = Before you continue
@@ -416,9 +418,10 @@ to-be-confirmed-check.p3.multiple = Contact this software provider and check if 
 
 to-be-confirmed-find.title.individual = Find software to report the rest of your income
 to-be-confirmed-find.title.agent = Find software to report the rest of your client’s income
-to-be-confirmed-find.p1 = There is currently no Making Tax Digital for Income Tax software that can report{0}
-to-be-confirmed-find.p2 = More software that reports {0} will become available on this tool in future.
-to-be-confirmed-find.p2.middle-multiple = these
+to-be-confirmed-find.p1.single = There is currently no Making Tax Digital for Income Tax software that can report {0}.
+to-be-confirmed-find.p1.multiple = There is currently no Making Tax Digital for Income Tax software that can report:
+to-be-confirmed-find.p2.single = More software that reports {0} will become available on this tool in future.
+to-be-confirmed-find.p2.multiple = More software that can report these will become available on this tool in future.
 to-be-confirmed-find.sub-heading = What to do now
 to-be-confirmed-find.step1.individual = Continue to find software that reports the rest of your income.
 to-be-confirmed-find.step1.agent = Continue to find software that reports the rest of your client’s income.

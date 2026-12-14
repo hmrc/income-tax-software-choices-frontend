@@ -35,8 +35,11 @@
 }
 
 @p1 = @{
-    val end = if (itemsToBeConfirmed.size == 1) s" $singleIncome." else ":"
-    messages("to-be-confirmed-check.p1", end)
+    if (itemsToBeConfirmed.size == 1) {
+        messages("to-be-confirmed-check.p1.single", singleIncome)
+    } else {
+        messages("to-be-confirmed-check.p1.multiple")
+    }
 }
 
 @p2 = @{

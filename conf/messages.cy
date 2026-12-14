@@ -390,6 +390,7 @@ unsuitable-software.para2 = Gallwch hefyd chwilio am becynnau meddalwedd eraill 
 
 # Getting Started template
 getting-started.heading = Dechrau arni â’r feddalwedd hon
+getting-started.heading.nmit = Dechrau arni â’r feddalwedd hon
 getting-started.product-website.text = Dysgwch ragor ynglŷn â’r feddalwedd hon ar wefan {0}
 getting-started.p1 = Os nad yw wedi’i wneud eisoes, bydd angen gwneud y canlynol:
 getting-started.p1.nmit = Os nad ydych eisoes wedi gwneud, mae’n rhaid i chi wneud y canlynol:
@@ -407,18 +408,20 @@ to-be-confirmed.residence-and-fig-regime = preswylfa a chyfundrefn incwm ac enil
 
 to-be-confirmed-check.title = Ni allwn gadarnhau a fydd {0} yn rhoi gwybod am {1}
 to-be-confirmed-check.title.end-multiple = yr holl incwm angenrheidiol
-to-be-confirmed-check.p1 = Ar hyn o bryd, mae’r feddalwedd hon yn cefnogi’r rhan fwyaf o’ch incwm, ond ni all roi gwybod am y canlynol {0}
-to-be-confirmed-check.p2.single = Hyd yma, ni all unrhyw feddalwedd Troi Treth yn Ddigidol ar gyfer Treth Incwm arall roi gwybod am y canlynol {0}.
+to-be-confirmed-check.p1.single = Ar hyn o bryd, mae’r feddalwedd hon yn cefnogi’r rhan fwyaf o’ch incwm, ond ni all roi gwybod am y canlynol: {0}.
+to-be-confirmed-check.p1.multiple = Ar hyn o bryd, mae’r feddalwedd hon yn cefnogi’r rhan fwyaf o’ch incwm, ond ni all roi gwybod am y canlynol: {0}
+to-be-confirmed-check.p2.single = Hyd yma, ni all unrhyw feddalwedd Troi Treth yn Ddigidol ar gyfer Treth Incwm arall roi gwybod am y canlynol: {0}.
 to-be-confirmed-check.p2.multiple = Hyd yma, ni all unrhyw feddalwedd Troi Treth yn Ddigidol ar gyfer Treth Incwm arall roi gwybod am yr eitemau hyn na’r mathau hyn o incwm.
 to-be-confirmed-check.sub-heading = Cyn i chi barhau
-to-be-confirmed-check.p3.single = Cysylltwch â’r darparwr meddalwedd a gwiriwch a yw’n bwriadu ychwanegu {0}. Os na fyddwch yn gwneud hyn, mae’n bosibl y bydd angen i chi newid y feddalwedd hon yn nes ymlaen..
+to-be-confirmed-check.p3.single = Cysylltwch â’r darparwr meddalwedd a gwiriwch a yw’n bwriadu ychwanegu {0}. Os na fyddwch yn gwneud hyn, mae’n bosibl y bydd angen i chi newid y feddalwedd hon yn nes ymlaen.
 to-be-confirmed-check.p3.multiple = Cysylltwch â’r darparwr meddalwedd hwn a gwirio a yw’n bwriadu ychwanegu yr holl incwm a’r eitemau y mae eu hangen arnoch. Os na fyddwch yn gwneud hyn, mae’n bosibl y bydd angen i chi newid y feddalwedd hon yn nes ymlaen.
 
 to-be-confirmed-find.title.individual = Dod o hyd i feddalwedd er mwyn rhoi gwybod am weddill eich incwm
 to-be-confirmed-find.title.agent = Dod o hyd i feddalwedd er mwyn rhoi gwybod am weddill incwm eich cleient
-to-be-confirmed-find.p1 = Ar hyn o bryd, nid oes meddalwedd Troi Treth yn Ddigidol ar gyfer Treth Incwm sy’n gallu rhoi gwybod am y math hwn o incwm {0}
-to-be-confirmed-find.p2 = Bydd ychwaneg o feddalwedd sy’n rhoi gwybod am {0} ar gael ar yr offeryn hwn yn y dyfodol.
-to-be-confirmed-find.p2.middle-multiple = y rhain
+to-be-confirmed-find.p1.single = Ar hyn o bryd, nid oes meddalwedd Troi Treth yn Ddigidol ar gyfer Treth Incwm sy’n gallu rhoi gwybod am y math hwn o incwm: {0}
+to-be-confirmed-find.p1.multiple = Ar hyn o bryd, nid oes meddalwedd Troi Treth yn Ddigidol ar gyfer Treth Incwm sy’n gallu rhoi gwybod am y canlynol:
+to-be-confirmed-find.p2.single = Bydd ychwaneg o feddalwedd sy’n rhoi gwybod am {0} ar gael ar yr offeryn hwn yn y dyfodol.
+to-be-confirmed-find.p2.multiple = Bydd ychwaneg o feddalwedd sy’n rhoi gwybod am y rhain ar gael ar yr offeryn hwn yn y dyfodol.
 to-be-confirmed-find.sub-heading = Yr hyn i’w wneud nawr
 to-be-confirmed-find.step1.individual = Parhau i ddod o hyd i feddalwedd sy’n rhoi gwybod am weddill eich incwm.
 to-be-confirmed-find.step1.agent =  Parhau i ddod o hyd i feddalwedd sy’n rhoi gwybod am weddill incwm eich cleient.

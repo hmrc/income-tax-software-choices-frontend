@@ -29,13 +29,19 @@
 @singleIncome = @{ messages(s"to-be-confirmed.${itemsToBeConfirmed.head}") }
 
 @p1 = @{
-    val end = if (itemsToBeConfirmed.size == 1) s" $singleIncome." else ":"
-    messages("to-be-confirmed-find.p1", end)
+    if (itemsToBeConfirmed.size == 1) {
+        messages("to-be-confirmed-find.p1.single", singleIncome)
+    } else {
+        messages("to-be-confirmed-find.p1.multiple")
+    }
 }
 
 @p2 = @{
-    val middle = if (itemsToBeConfirmed.size == 1) singleIncome else messages("to-be-confirmed-find.p2.middle-multiple")
-    messages("to-be-confirmed-find.p2", middle)
+    if (itemsToBeConfirmed.size == 1) {
+        messages("to-be-confirmed-find.p2.single", singleIncome)
+    } else {
+        messages("to-be-confirmed-find.p2.multiple")
+    }
 }
 
 @step2 = @{
