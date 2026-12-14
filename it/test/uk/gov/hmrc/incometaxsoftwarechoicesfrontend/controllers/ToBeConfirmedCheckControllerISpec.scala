@@ -101,7 +101,7 @@ class ToBeConfirmedCheckControllerISpec extends ComponentSpecBase with BeforeAnd
     val averagingRelief = "averaging relief"
     val residenceAndFigRegime = "residence and foreign income and gains (FIG) regime"
     val beforeYouContinueHeading = "Before you continue"
-    val gettingStartedHeading = "Getting started with this software"
+    val gettingStartedHeading = "Get started with this software"
     val gettingStartedIntro = "If you have not already done so, you must:"
     val authoriseLinkText = "authorise this software for HMRC (opens in new tab)"
     val authoriseLinkUrl = "https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax/get-your-software-ready"

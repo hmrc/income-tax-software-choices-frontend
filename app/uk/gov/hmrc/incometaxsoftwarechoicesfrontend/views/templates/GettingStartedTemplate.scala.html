@@ -27,7 +27,13 @@
 @(userType: Option[UserType], productLink: Option[(String, String)] = None)(implicit messages: Messages)
 
 <div class = "getting-started-section govuk-!-margin-top-6">
-    <h2 class="govuk-heading-m">@messages("getting-started.heading")</h2>
+    <h2 class="govuk-heading-m">
+        @if(productLink.isDefined) {
+            @messages("getting-started.heading.nmit")
+        } else {
+            @messages("getting-started.heading")
+        }
+    </h2>
     @productLink.map { case (name, website) =>
         <p class="govuk-body">
             @hmrcNewTabLinkHelper(NewTabLinkHelper(
