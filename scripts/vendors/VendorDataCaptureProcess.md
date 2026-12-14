@@ -87,8 +87,8 @@ The script will automatically:
 - Update website URLs with an `http://` protocol to ones with an `https://` protocol and attempt to validate that the URLs point to real websites
 - Insert new vendors or update existing ones in `conf/software-vendors.json`
 - Print a diff table of all changes made
-- Print a summary of all vendors that have had filters with a `"TBC"` status removed due to a vendor from the update having the same filter `"Available"`
-- Print a summary of updates that should be made to the `TBC_FILTERS` list variable on line 20 of the script
+- Print a summary of all vendors that have had filters with a `"TBC"` status removed from their data (due to a vendor from the update having the same filter `"Available"`)
+- Print a summary of the filters (e.g. `"trusts-or-estates"`) that should be removed from the `TBC_FILTERS` list variable on line 20 of the script
 - Print a list of vendor websites that should be checked
 - Delete all `.xlsx` files in `scripts/vendors/vendor_data/` relating to updated or inserted records
 - Update `scripts/vendors/VendorDetails.md` with product details page of any newly added vendors
