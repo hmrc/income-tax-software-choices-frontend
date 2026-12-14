@@ -84,7 +84,7 @@ The script will automatically:
 - Extract the JSON from the Json Output sheet
 - Remove any invalid control characters (e.g. accidental newlines)
 - Trim leading/trailing whitespace from all fields
-- Update website URLs with an `http://` protocol to ones with an `https://` protocol and attempt to validate the URLs point to real websites
+- Update website URLs with an `http://` protocol to ones with an `https://` protocol and attempt to validate that the URLs point to real websites
 - Insert new vendors or update existing ones in `conf/software-vendors.json`
 - Print a diff table of all changes made
 - Print a summary of all vendors that have had filters with a `"TBC"` status removed due to a vendor from the update having the same filter `"Available"`
@@ -110,13 +110,19 @@ Check the terminal output to ensure that the script completed successfully and c
 deactivate
 ```
 ### Step 10 — Create a pull request and share it with the development team
-Push your changes
+Push your changes:
 ```terminaloutput
 git commit -m "<title of Jira ticket>"
 
 git pull
 ```
-Then create a pull request either in your IDE or on GitHub, and share it with the development team.
+Then create a pull request either in your IDE or on GitHub, and share it with the development team (on Slack).
+
+### Step 11 — Merge and monitor Jenkins
+After approval of the PR, monitor the Jenkins pipeline [here](https://build.tax.service.gov.uk/job/MTD%20ITSA%20Sign%20Up%20and%20Software%20Choices/job/Software%20Choices/job/income-tax-software-choices-frontend-pipeline/).
+
+### Step 12 — Deploy to Production and inform the team
+After completion of the Jenkins pipeline, deploy the latest version of the service to Production [here](https://catalogue.tax.service.gov.uk/deploy-service?serviceName=income-tax-software-choices-frontend). Wait for a 'Success' message, then inform the wider Software Choices team of the deployment (on Slack), and move the Jira ticket to 'Done'.
 
 ## Template Update process
 
