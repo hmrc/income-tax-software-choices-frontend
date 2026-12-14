@@ -420,7 +420,6 @@ class CheckYourAnswersControllerISpec extends ComponentSpecBase with BeforeAndAf
       }
 
       "route each new TBC income type to the check TBC page when the feature switch is enabled" in {
-        sys.props += NewNonMandatedIncomeSources.name -> "true"
         newNonMandatedIncomeTypes.foreach { incomeType =>
           withClue(s"selected income type $incomeType: ") {
             setupAnswers(SessionId, Some(tbcAnswers(Check, withProduct = true, incomeType = incomeType)))
@@ -434,7 +433,6 @@ class CheckYourAnswersControllerISpec extends ComponentSpecBase with BeforeAndAf
       }
 
       "route each new TBC income type to the find TBC page when the feature switch is enabled" in {
-        sys.props += NewNonMandatedIncomeSources.name -> "true"
         newNonMandatedIncomeTypes.foreach { incomeType =>
           withClue(s"selected income type $incomeType: ") {
             setupAnswers(SessionId, Some(tbcAnswers(Find, withProduct = false, incomeType = incomeType)))
@@ -448,6 +446,7 @@ class CheckYourAnswersControllerISpec extends ComponentSpecBase with BeforeAndAf
       }
 
       "not redirect to a TBC page when the feature switch is disabled" in {
+        sys.props += NewNonMandatedIncomeSources.name -> "false"
         setupAnswers(SessionId, Some(tbcAnswers(Check, withProduct = true)))
 
         val res = SoftwareChoicesFrontend.postCheckYourAnswers()
