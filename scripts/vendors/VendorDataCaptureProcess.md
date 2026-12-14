@@ -10,7 +10,7 @@ The development team will use [process_vendor.py](process_vendor.py) every Frida
 
 **IMPORTANT**: 
 - If part of an update to an existing product includes that product being renamed, this script will not work as expected, without the name being first manually updated in both [software-vendors.json](../../conf/software-vendors.json) & [VendorDetails.md](vendor_data/VendorDetails.md) before the script is run. It was not possible to make allowances for this, as some vendors have multiple products, with similar contact details, but different names. Therefore, matching on anything other than the name would cause issues with these products. Fortunately, a vendor renaming their product is comparatively rare, and involves some admin for the vendor!
-- If part of the vendor update includes a vendor providing coverage for one of the new non-mandated income types, `process_vendor.py` should be updated as described in Step 6 below
+- If part of the vendor update includes a vendor providing coverage for one of the new non-mandated income types, `process_vendor.py` should be updated as described in Step 6 below **after** the script has run.
 
 Note: If a new vendor product is to be added, the script automatically assigns a new `productId` that is 3 larger than the last entry.
 
