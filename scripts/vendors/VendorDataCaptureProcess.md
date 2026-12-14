@@ -114,7 +114,7 @@ Push your changes:
 ```terminaloutput
 git commit -m "<title of Jira ticket>"
 
-git pull
+git push
 ```
 Then create a pull request either in your IDE or on GitHub, and share it with the development team (on Slack).
 
