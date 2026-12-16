@@ -418,7 +418,7 @@ to-be-confirmed-check.p3.multiple = Cysylltwch â’r darparwr meddalwedd hwn a 
 
 to-be-confirmed-find.title.individual = Dod o hyd i feddalwedd er mwyn rhoi gwybod am weddill eich incwm
 to-be-confirmed-find.title.agent = Dod o hyd i feddalwedd er mwyn rhoi gwybod am weddill incwm eich cleient
-to-be-confirmed-find.p1.single = Ar hyn o bryd, nid oes meddalwedd Troi Treth yn Ddigidol ar gyfer Treth Incwm sy’n gallu rhoi gwybod am y math hwn o incwm: {0}
+to-be-confirmed-find.p1.single = Ar hyn o bryd, nid oes meddalwedd Troi Treth yn Ddigidol ar gyfer Treth Incwm sy’n gallu rhoi gwybod am y math hwn o incwm: {0}.
 to-be-confirmed-find.p1.multiple = Ar hyn o bryd, nid oes meddalwedd Troi Treth yn Ddigidol ar gyfer Treth Incwm sy’n gallu rhoi gwybod am y canlynol:
 to-be-confirmed-find.p2.single = Bydd ychwaneg o feddalwedd sy’n rhoi gwybod am {0} ar gael ar yr offeryn hwn yn y dyfodol.
 to-be-confirmed-find.p2.multiple = Bydd ychwaneg o feddalwedd sy’n rhoi gwybod am y rhain ar gael ar yr offeryn hwn yn y dyfodol.
