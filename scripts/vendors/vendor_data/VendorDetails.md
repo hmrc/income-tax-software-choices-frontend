@@ -127,6 +127,7 @@ This file is for the vendor management team to quickly reference the product det
 | [Lloyds Bank](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3375)                                   |
 | [MalgraBooks](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3641)                                   |
 | [Maxim Money](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3599)                                   |
+| [Mekavo](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3791)                                        |
 | [MileClear by SOYO Studios](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3713)                     |
 | [Mint Books](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3710)                                    |
 | [Monzo](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3258)                                         |
