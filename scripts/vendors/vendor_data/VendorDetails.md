@@ -4,6 +4,7 @@ This file is for the vendor management team to quickly reference the product det
 
 | Product name                                                                                                                                               |
 |:-----------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [!Easy MTD](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3770)                                     |
 | ["untied"](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3207)                                      |
 | [#GoFile](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3282)                                       |
 | [1 1 MTD Bridge](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3333)                                |
@@ -13,6 +14,7 @@ This file is for the vendor management team to quickly reference the product det
 | [123 Tax](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3614)                                       |
 | [@1TaxFiler](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3354)                                    |
 | [@Taxd MTD](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3261)                                     |
+| [Aarvo](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3773)                                         |
 | [AATAX](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3617)                                         |
 | [Ablegatio Ftax MTD for IT](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3372)                     |
 | [Abodient](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3692)                                      |
@@ -82,7 +84,7 @@ This file is for the vendor management team to quickly reference the product det
 | [Farmplan Business Manager](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3393)                     |
 | [Filed Quarterly](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3515)                               |
 | [FileThat!](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3560)                                     |
-| [filr](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3770)                                          |
+| [filr](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3662)                                          |
 | [Finaap MTD Income Tax](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3423)                         |
 | [Finantr](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3677)                                       |
 | [Five Eyes Financial Intelligence](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3626)              |
@@ -93,6 +95,7 @@ This file is for the vendor management team to quickly reference the product det
 | [GetGround](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3234)                                     |
 | [getSoapy](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3764)                                      |
 | [Graft](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3494)                                         |
+| [Graftit](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3776)                                       |
 | [Hammock for landlords](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3156)                         |
 | [Harthing](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3728)                                      |
 | [HyperTax](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3542)                                      |
@@ -105,6 +108,7 @@ This file is for the vendor management team to quickly reference the product det
 | [IRIS Elements Cashbook](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3195)                        |
 | [IRIS Kashflow](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3198)                                 |
 | [Joy Pilot](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3387)                                     |
+| [KadogAI](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3779)                                       |
 | [Keepr](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3572)                                         |
 | [KinderStart: Childminding App](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3545)                 |
 | [Kletta](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3216)                                        |
@@ -148,6 +152,7 @@ This file is for the vendor management team to quickly reference the product det
 | [Nexus by Landlord Studio](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3420)                      |
 | [NJT Tax Return Manager](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3455)                        |
 | [Nomi](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3201)                                          |
+| [Nule](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3782)                                          |
 | [Otis Tax](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3228)                                      |
 | [PA for Trades](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3683)                                 |
 | [Pandle](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3402)                                        |
@@ -175,8 +180,10 @@ This file is for the vendor management team to quickly reference the product det
 | [Self Assessment Direct](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3174)                        |
 | [SelfSubmit](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3755)                                    |
 | [Simple File for Excel Users](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3441)                   |
+| [Simple MTD](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3785)                                    |
 | [Simple Tax Flow](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3548)                               |
 | [SimplifyMTD](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3432)                                   |
+| [Simply Accounts Bridge](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3788)                        |
 | [SliQ Invoicing](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3300)                                |
 | [SmartPropertyManager.com](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3267)                      |
 | [Snaptax File](https://www.tax.service.gov.uk/find-making-tax-digital-income-tax-software/product-details?productId=3734)                                  |
