@@ -45,14 +45,13 @@ class EnterSoftwareNameFormSpec extends PlaySpec {
         boundForm.value mustBe None
         boundForm.errors mustBe Seq(FormError(EnterSoftwareNameForm.formKey, EnterSoftwareNameForm.formEmptyErrorKey))
       }
-      "invalid answer is provided" in {
-        val answer = Map("enter-software-name" -> Seq("invalid-answer"))
+      Seq("", "invalid-answer", "Countable Accountancy", "2147483648").foreach { invalidAnswer =>
+        s"invalid answer '$invalidAnswer' is provided" in {
+          val answer = Map("enter-software-name" -> Seq(invalidAnswer))
+          val boundForm = EnterSoftwareNameForm.form.bindFromRequest(answer)
 
-        try {
-          EnterSoftwareNameForm.form.bindFromRequest(answer)
-        } catch {
-          case (ex: Exception) => ex.getMessage mustBe IllegalArgumentException("Invalid software product id: invalid-answer").getMessage
-
+          boundForm.value mustBe None
+          boundForm.errors mustBe Seq(FormError(EnterSoftwareNameForm.formKey, EnterSoftwareNameForm.formEmptyErrorKey))
         }
       }
     }

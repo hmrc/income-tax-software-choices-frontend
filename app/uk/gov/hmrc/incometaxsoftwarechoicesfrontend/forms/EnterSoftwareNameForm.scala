@@ -16,23 +16,28 @@
 
 package uk.gov.hmrc.incometaxsoftwarechoicesfrontend.forms
 
-import play.api.data.Form
+import play.api.data.{Form, FormError}
 import play.api.data.Forms.*
-import play.api.data.validation.Constraint
-import play.api.data.validation.Constraints.nonEmpty
+import play.api.data.format.{Formats, Formatter}
 
 object EnterSoftwareNameForm {
   val formKey: String = "enter-software-name"
   val formEmptyErrorKey: String = "enter-software-name.error.empty"
 
-  val nonEmptyString: Constraint[String] = nonEmpty(formEmptyErrorKey)
+  private val productIdFormatter: Formatter[Int] = new Formatter[Int] {
+    override def bind(key: String, data: Map[String, String]): Either[Seq[FormError], Int] =
+      Formats.intFormat.bind(key, data) match {
+        case Right(productId) => Right(productId)
+        case Left(_) => Left(Seq(FormError(key, formEmptyErrorKey)))
+      }
+
+    override def unbind(key: String, value: Int): Map[String, String] =
+      Formats.intFormat.unbind(key, value)
+  }
 
   val form: Form[Int] = Form[Int](
     single(
-      formKey -> text.verifying(nonEmptyString).transform[Int](
-        str => str.toIntOption.getOrElse(throw new IllegalArgumentException(s"Invalid software product id: $str")),
-        int => int.toString
-      )
+      formKey -> of[Int](productIdFormatter)
     )
   )
 }
